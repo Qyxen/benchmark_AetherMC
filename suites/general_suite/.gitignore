@@ -1,0 +1,5 @@
+/build/
+/results/
+/models/generated/
+__pycache__/
+*.py[cod]
