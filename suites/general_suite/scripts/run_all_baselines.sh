@@ -67,6 +67,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 resolve_benchmark_paths
+export AETHERMC_ROOT
 
 # -----------------------------------------------------------------------------
 # 1. Locate Conda / Miniconda / Anaconda
@@ -150,7 +151,7 @@ fi
 
 conda activate "${BASELINE_ENV}"
 BASE_PREFIX="${CONDA_PREFIX}"
-OPENMC_MOAB_BIN="${BASE_PREFIX}/bin/openmc"
+OPENMC_MOAB_BIN="${OPENMC_MOAB_BIN:-${BASE_PREFIX}/bin/openmc}"
 EIGEN_INC="${BASE_PREFIX}/include/eigen3"
 if [[ ! -d "${EIGEN_INC}/Eigen" && -d "/usr/include/eigen3/Eigen" ]]; then
   EIGEN_INC="/usr/include/eigen3"
@@ -159,10 +160,10 @@ fi
 # -----------------------------------------------------------------------------
 # 4. Build Double-Down + DAGMC-DD + XDG + OpenMC-DD + OpenMC-XDG (in build/baselines/)
 # -----------------------------------------------------------------------------
-DD_INSTALL="${BASE_DIR}/install_dd"
-XDG_INSTALL="${BASE_DIR}/install_xdg"
-OPENMC_DD_BUILD="${BASE_DIR}/openmc_dd"
-OPENMC_XDG_BUILD="${BASE_DIR}/openmc_xdg"
+DD_INSTALL="${DD_INSTALL:-${BASE_DIR}/install_dd}"
+XDG_INSTALL="${XDG_INSTALL:-${BASE_DIR}/install_xdg}"
+OPENMC_DD_BUILD="${OPENMC_DD_BUILD:-${BASE_DIR}/openmc_dd}"
+OPENMC_XDG_BUILD="${OPENMC_XDG_BUILD:-${BASE_DIR}/openmc_xdg}"
 
 if [[ "${SKIP_SETUP}" -eq 0 ]]; then
   mkdir -p "${BASE_DIR}/src"
@@ -258,9 +259,11 @@ fi
 # -----------------------------------------------------------------------------
 # 6. Run ALL 4 Benchmark Sections Side-by-Side
 # -----------------------------------------------------------------------------
-OPENMC_AETHER_BIN="${AETHERMC_ROOT}/build/openmc/bin/openmc"
-OPENMC_DD_BIN="${OPENMC_DD_BUILD}/bin/openmc"
-OPENMC_XDG_BIN="${OPENMC_XDG_BUILD}/bin/openmc"
+OPENMC_AETHER_BIN="${OPENMC_AETHER_BIN:-${AETHERMC_ROOT}/build/openmc/bin/openmc}"
+OPENMC_DD_BIN="${OPENMC_DD_BIN:-${OPENMC_DD_BUILD}/bin/openmc}"
+OPENMC_XDG_BIN="${OPENMC_XDG_BIN:-${OPENMC_XDG_BUILD}/bin/openmc}"
+EMBREE_PREFIX="${EMBREE_PREFIX:-${BASE_PREFIX}}"
+EMBREE_LIB_DIR="${EMBREE_LIB_DIR:-${EMBREE_PREFIX}/lib}"
 
 echo ""
 echo "========================================================================"
@@ -268,16 +271,40 @@ echo "  SECTION 1: Raw CAD Ray-Tracing (AetherMC Faceted / Full vs. XDG Embree 4
 echo "========================================================================"
 "${CXX:-g++}" -O3 -std=c++17 -march=native -fopenmp \
   -DAETHERMC_BENCH_XDG -DXDG_EMBREE4 -DXDG_ENABLE_EMBREE -DXDG_ENABLE_MOAB \
-  -I"${AETHERMC_ROOT}/include" -I"${XDG_INSTALL}/include" -I"${BASE_PREFIX}/include" -I"${EIGEN_INC}" \
+  -I"${AETHERMC_ROOT}/include" -I"${XDG_INSTALL}/include" -I"${BASE_PREFIX}/include" -I"${EMBREE_PREFIX}/include" -I"${EIGEN_INC}" \
   "${SUITE_ROOT}/benchmarks/ray_tracing/run_raw_raytracing.cpp" \
-  -L"${AETHERMC_ROOT}/build/aethermc" -laethermc -L"${XDG_INSTALL}/lib" -lxdg \
-  -L"${BASE_PREFIX}/lib" -lembree4 -lMOAB \
-  -Wl,-rpath,"${AETHERMC_ROOT}/build/aethermc:${XDG_INSTALL}/lib:${BASE_PREFIX}/lib" \
+  -L"${AETHERMC_ROOT}/build" -laethermc -L"${XDG_INSTALL}/lib" -lxdg \
+  -L"${EMBREE_LIB_DIR}" -lembree4 -L"${BASE_PREFIX}/lib" -lMOAB \
+  -Wl,--allow-shlib-undefined \
+  -Wl,-rpath,"${AETHERMC_ROOT}/build:${XDG_INSTALL}/lib:${EMBREE_LIB_DIR}:${BASE_PREFIX}/lib" \
   -o "${BASE_DIR}/run_raw_raytracing_xdg"
 
-"${BASE_DIR}/run_raw_raytracing_xdg" "${MODELS_DIR}/fission/pwr_assembly.h5m" 1.5
-"${BASE_DIR}/run_raw_raytracing_xdg" "${MODELS_DIR}/tokamak/tokamak_blanket.h5m" 12.0
-"${BASE_DIR}/run_raw_raytracing_xdg" "${MODELS_DIR}/fission/pebble_bed.h5m" 8.0
+python "${SUITE_ROOT}/scripts/run_raw_raytracing.py" \
+  --binary "${BASE_DIR}/run_raw_raytracing_xdg" \
+  --models-dir "${MODELS_DIR}" \
+  --threads "${THREADS}"
+
+echo ""
+echo "========================================================================"
+echo "  SECTION 1B: MOAB / Double-Down / AetherMC Geometry Verification"
+echo "========================================================================"
+"${CXX:-g++}" -O3 -std=c++17 -march=native -fopenmp \
+  -DEMBREE4 \
+  -I"${AETHERMC_ROOT}/include" -I"${DD_INSTALL}/include" \
+  -I"${EMBREE_PREFIX}/include" \
+  -I"${BASE_PREFIX}/include" -I"${EIGEN_INC}" \
+  "${SUITE_ROOT}/benchmarks/ray_tracing/bench_and_verify.cpp" \
+  -L"${AETHERMC_ROOT}/build" -laethermc \
+  -L"${DD_INSTALL}/lib" -ldd \
+  -L"${EMBREE_LIB_DIR}" -lembree4 \
+  -L"${BASE_PREFIX}/lib" -lMOAB \
+  -Wl,--allow-shlib-undefined \
+  -Wl,-rpath,"${AETHERMC_ROOT}/build:${DD_INSTALL}/lib:${EMBREE_LIB_DIR}:${BASE_PREFIX}/lib" \
+  -o "${BASE_DIR}/bench_and_verify"
+python "${SUITE_ROOT}/scripts/run_geometry_verification.py" \
+  --binary "${BASE_DIR}/bench_and_verify" \
+  --models-dir "${MODELS_DIR}" \
+  --threads "${THREADS}"
 
 # Switch to clean aethermc Python environment to drive all Python OpenMC benchmarks
 conda deactivate
@@ -298,7 +325,10 @@ echo ""
 echo "========================================================================"
 echo "  SECTION 3: Pure .stl -> .amc vs. Analytic CSG & Integration Tests"
 echo "========================================================================"
-python "${AETHERMC_ROOT}/tests/test_openmc_integration.py" --threads "${THREADS}"
+python "${SUITE_ROOT}/scripts/run_openmc_integration.py" \
+  --openmc-bin "${OPENMC_AETHER_BIN}" \
+  --models-dir "${MODELS_DIR}" \
+  --threads "${THREADS}"
 
 echo ""
 echo "========================================================================"

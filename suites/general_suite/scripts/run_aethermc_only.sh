@@ -58,6 +58,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 resolve_benchmark_paths
+export AETHERMC_ROOT
 
 # -----------------------------------------------------------------------------
 # 1. Locate Conda / Miniconda / Anaconda
@@ -149,7 +150,10 @@ echo ""
 echo "========================================================================"
 echo "  SECTION 3: Pure .stl -> .amc vs. Analytic CSG & Integration Tests"
 echo "========================================================================"
-python "${AETHERMC_ROOT}/tests/test_openmc_integration.py" --threads "${THREADS}"
+python "${SUITE_ROOT}/scripts/run_openmc_integration.py" \
+  --openmc-bin "${OPENMC_BIN}" \
+  --models-dir "${MODELS_DIR}" \
+  --threads "${THREADS}"
 
 # -----------------------------------------------------------------------------
 # Section 4: Unstructured Tetrahedral Mesh Tallies (6k / 24.5k / 82.9k tets)
@@ -176,13 +180,15 @@ if [[ -f "${MODELS_DIR}/fission/pwr_assembly.h5m" && \
   mkdir -p "${SUITE_BUILD_DIR}"
   g++ -O3 -std=c++17 -march=native -fopenmp -I"${AETHERMC_ROOT}/include" \
     "${SUITE_ROOT}/benchmarks/ray_tracing/run_raw_raytracing.cpp" \
-    -L"${AETHERMC_ROOT}/build/aethermc" -laethermc \
-    -Wl,-rpath,"${AETHERMC_ROOT}/build/aethermc" \
+    -L"${AETHERMC_ROOT}/build" -laethermc \
+    -Wl,--allow-shlib-undefined \
+    -Wl,-rpath,"${AETHERMC_ROOT}/build" \
     -o "${SUITE_BUILD_DIR}/run_raw_raytracing"
 
-  "${SUITE_BUILD_DIR}/run_raw_raytracing" "${MODELS_DIR}/fission/pwr_assembly.h5m" 1.5
-  "${SUITE_BUILD_DIR}/run_raw_raytracing" "${MODELS_DIR}/tokamak/tokamak_blanket.h5m" 12.0
-  "${SUITE_BUILD_DIR}/run_raw_raytracing" "${MODELS_DIR}/fission/pebble_bed.h5m" 8.0
+  python "${SUITE_ROOT}/scripts/run_raw_raytracing.py" \
+    --binary "${SUITE_BUILD_DIR}/run_raw_raytracing" \
+    --models-dir "${MODELS_DIR}" \
+    --threads "${THREADS}"
 
   echo ""
   echo "========================================================================"

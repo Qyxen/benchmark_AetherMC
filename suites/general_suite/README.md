@@ -52,6 +52,13 @@ Both scripts support `--threads N`, `--jobs N`, `--xs PATH`,
 `--models-dir DIR`, `--aethermc-root DIR`, and `--help`. The full comparison
 also supports `--skip-setup`.
 
+After each successful section, its runner writes machine-readable output under
+[`docs/results/latest_benchmarks.json`](../../docs/results/latest_benchmarks.json)
+and regenerates the corresponding section in
+[`docs/benchmarks.md`](../../docs/benchmarks.md). The generated JSON and run
+directories remain ignored; the latest-results JSON is kept with the docs so
+individual reruns preserve measurements from sections run earlier.
+
 The reactor model generator writes:
 
 ```text
@@ -63,7 +70,8 @@ models/generated/
     └── tokamak_blanket.h5m
 ```
 
-The STL-to-AMC integration benchmark remains part of AetherMC's own test suite;
-the runner invokes it from the AetherMC checkout. See the
-[AetherMC benchmark documentation](https://qyxen.github.io/AetherMC/benchmarks/)
-for benchmark methodology and reported results.
+The STL-to-AMC integration test remains in AetherMC's own test suite; this
+project's wrapper runs it without adding a dependency from AetherMC back to this
+benchmark project. This project's [full benchmark guide](../../docs/benchmarks.md)
+includes benchmark methodology, reproduction instructions, and results with
+their provenance.

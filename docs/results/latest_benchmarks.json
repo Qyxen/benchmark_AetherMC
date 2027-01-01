@@ -1,0 +1,382 @@
+{
+  "metadata": {
+    "aethermc_revision": "72dc08b",
+    "machine": "x86_64 / Linux"
+  },
+  "sections": {
+    "geometry_verification": {
+      "data": {
+        "benchmark_rays": 200000,
+        "output": "\n================================================================================\n  MODEL: PWR 7x7 Fuel Assembly (60k tris) (models/generated/fission/pwr_assembly.h5m)\n================================================================================\nIPC already exists!\nGeometry: 102 vols (49 convex, 1 small, 52 BVH8), 101 surfs, 35316 unique tris\nCSDF Grid: 64x64x64 (66032/262144 interior = 25.19%), Memory: 11.84 MB\nBuild Time (ms): MOAB OBBTree = 77.38 | Double-Down Embree = 56.07 | AetherMC Full = 95.21 (BVH8=32.93, CSDF=53.48)\nVERIFICATION (50000 rays):\n  AETHER missed=0 | DD missed=0 | dist_mismatch(>1e-8)=0 | surf_mismatch=0 | max_rel_err=6.23e-12\n  CSDF short-circuit errors=0 | find_volume mismatches (10k)=0\n  WATERTIGHTNESS TORTURE: vertex-aimed=0/10000 misses | edge-aimed=0/10000 misses\n\n--- SINGLE-THREAD RAY_FIRE THROUGHPUT ---\n  1. MOAB DAGMC (OBBTree)                        3731.5 ns/ray      0.27 Mray/s  (baseline 1.0x)\n  2. Double-Down (Intel Embree 4.4)               348.1 ns/ray      2.87 Mray/s  (10.72x vs DAGMC)\n  3. AetherMC [BVH8+AVX512 Woop8, inf]            144.9 ns/ray      6.90 Mray/s  (25.75x vs DAGMC, 2.40x vs DD)\n  4. AetherMC [+Convex Fast-Path, inf]            133.7 ns/ray      7.48 Mray/s  (27.91x vs DAGMC, 2.60x vs DD)\n  5. AetherMC [FULL + CSDF + d_coll]              154.4 ns/ray      6.48 Mray/s  (24.17x vs DAGMC, 2.26x vs DD) [CSDF short-circuit=7.3%]\n\n--- SINGLE-THREAD FIND_VOLUME THROUGHPUT ---\n  Double-Down find_volume (Global Embree)         635.7 ns/ray      1.57 Mray/s  (baseline)\n  AetherMC find_volume (CSDF + Global BVH8)       358.9 ns/ray      2.79 Mray/s  (1.77x vs Double-Down)\n\n--- MULTI-THREAD (16 THREADS) RAY_FIRE THROUGHPUT ---\n  Double-Down (Embree 4.4)                         29.36 Mray/s  (baseline)\n  AetherMC [Unbounded, inf]                        56.77 Mray/s  (1.93x vs DD)\n  AetherMC [FULL + CSDF + d_coll]                  67.28 Mray/s  (2.29x vs DD)\n\n================================================================================\n  MODEL: ITER-Style D-Torus Tokamak (102k tris, 100% NON-CONVEX) (models/generated/tokamak/tokamak_blanket.h5m)\n================================================================================\nIPC already exists!\nGeometry: 7 vols (0 convex, 1 small, 6 BVH8), 6 surfs, 102424 unique tris\nCSDF Grid: 64x64x64 (173224/262144 interior = 66.08%), Memory: 30.14 MB\nBuild Time (ms): MOAB OBBTree = 268.07 | Double-Down Embree = 111.05 | AetherMC Full = 187.46 (BVH8=104.04, CSDF=60.24)\nVERIFICATION (50000 rays):\n  AETHER missed=0 | DD missed=0 | dist_mismatch(>1e-8)=0 | surf_mismatch=0 | max_rel_err=1.15e-12\n  CSDF short-circuit errors=0 | find_volume mismatches (10k)=0\n  WATERTIGHTNESS TORTURE: vertex-aimed=0/10000 misses | edge-aimed=0/10000 misses\n\n--- SINGLE-THREAD RAY_FIRE THROUGHPUT ---\n  1. MOAB DAGMC (OBBTree)                        6640.4 ns/ray      0.15 Mray/s  (baseline 1.0x)\n  2. Double-Down (Intel Embree 4.4)               979.2 ns/ray      1.02 Mray/s  (6.78x vs DAGMC)\n  3. AetherMC [BVH8+AVX512 Woop8, inf]            350.0 ns/ray      2.86 Mray/s  (18.97x vs DAGMC, 2.80x vs DD)\n  4. AetherMC [+Convex Fast-Path, inf]            347.9 ns/ray      2.87 Mray/s  (19.09x vs DAGMC, 2.81x vs DD)\n  5. AetherMC [FULL + CSDF + d_coll]              144.1 ns/ray      6.94 Mray/s  (46.08x vs DAGMC, 6.79x vs DD) [CSDF short-circuit=77.0%]\n\n--- SINGLE-THREAD FIND_VOLUME THROUGHPUT ---\n  Double-Down find_volume (Global Embree)        1513.2 ns/ray      0.66 Mray/s  (baseline)\n  AetherMC find_volume (CSDF + Global BVH8)       303.4 ns/ray      3.30 Mray/s  (4.99x vs Double-Down)\n\n--- MULTI-THREAD (16 THREADS) RAY_FIRE THROUGHPUT ---\n  Double-Down (Embree 4.4)                         13.56 Mray/s  (baseline)\n  AetherMC [Unbounded, inf]                        25.43 Mray/s  (1.88x vs DD)\n  AetherMC [FULL + CSDF + d_coll]                  86.42 Mray/s  (6.37x vs DD)\n\n================================================================================\n  MODEL: Pebble-Bed HTGR 216 Spheres (177k tris) (models/generated/fission/pebble_bed.h5m)\n================================================================================\nIPC already exists!\nGeometry: 220 vols (0 convex, 1 small, 219 BVH8), 219 surfs, 176920 unique tris\nCSDF Grid: 64x64x64 (196768/262144 interior = 75.06%), Memory: 49.34 MB\nBuild Time (ms): MOAB OBBTree = 459.09 | Double-Down Embree = 138.50 | AetherMC Full = 296.52 (BVH8=218.58, CSDF=37.03)\nVERIFICATION (50000 rays):\n  AETHER missed=0 | DD missed=0 | dist_mismatch(>1e-8)=0 | surf_mismatch=0 | max_rel_err=2.82e-13\n  CSDF short-circuit errors=0 | find_volume mismatches (10k)=0\n  WATERTIGHTNESS TORTURE: vertex-aimed=0/10000 misses | edge-aimed=0/10000 misses\n\n--- SINGLE-THREAD RAY_FIRE THROUGHPUT ---\n  1. MOAB DAGMC (OBBTree)                        4103.7 ns/ray      0.24 Mray/s  (baseline 1.0x)\n  2. Double-Down (Intel Embree 4.4)               462.7 ns/ray      2.16 Mray/s  (8.87x vs DAGMC)\n  3. AetherMC [BVH8+AVX512 Woop8, inf]            219.4 ns/ray      4.56 Mray/s  (18.71x vs DAGMC, 2.11x vs DD)\n  4. AetherMC [+Convex Fast-Path, inf]            212.7 ns/ray      4.70 Mray/s  (19.30x vs DAGMC, 2.18x vs DD)\n  5. AetherMC [FULL + CSDF + d_coll]              117.8 ns/ray      8.49 Mray/s  (34.84x vs DAGMC, 3.93x vs DD) [CSDF short-circuit=55.6%]\n\n--- SINGLE-THREAD FIND_VOLUME THROUGHPUT ---\n  Double-Down find_volume (Global Embree)         713.0 ns/ray      1.40 Mray/s  (baseline)\n  AetherMC find_volume (CSDF + Global BVH8)       195.5 ns/ray      5.12 Mray/s  (3.65x vs Double-Down)\n\n--- MULTI-THREAD (16 THREADS) RAY_FIRE THROUGHPUT ---\n  Double-Down (Embree 4.4)                         19.80 Mray/s  (baseline)\n  AetherMC [Unbounded, inf]                        33.14 Mray/s  (1.67x vs DD)\n  AetherMC [FULL + CSDF + d_coll]                  52.24 Mray/s  (2.64x vs DD)\n",
+        "threads": 16,
+        "verification_rays": 50000
+      },
+      "updated_at": "2027-01-01T18:48:44+06:00"
+    },
+    "integration": {
+      "data": {
+        "metrics": [
+          {
+            "name": "MGXS CI",
+            "output": "STL->AMC k=1.3920 (CSG 1.3920) | Hybrid k=1.2486 | Refl .h5m k=1.5797 | 0 lost"
+          },
+          {
+            "name": "AetherMesh CI",
+            "output": "1296 tets | TL err=3.31e-16 | COL err=4.46e-14 | VTK=tally_3.10.vtk"
+          },
+          {
+            "name": "STL->AMC vs CSG",
+            "output": "k_amc=1.43230+/-0.00350 (266438 p/s) | k_csg=1.43230+/-0.00350 (275060 p/s) | diff=0.00000"
+          },
+          {
+            "name": "refl/dagmc.h5m",
+            "output": "k_eff=1.39454+/-0.00225 | 240060 p/s"
+          },
+          {
+            "name": "PWR 7x7 .h5m",
+            "output": "k_eff=0.15296+/-0.00094 | 389463 p/s"
+          },
+          {
+            "name": "Tokamak .h5m",
+            "output": "TBR=0.82329+/-0.00221 | 106772 p/s"
+          }
+        ],
+        "summary": {
+          "failed": 0,
+          "passed": 8,
+          "skipped": 0
+        },
+        "threads": 16
+      },
+      "updated_at": "2027-01-01T18:50:46+06:00"
+    },
+    "openmc_transport": {
+      "data": {
+        "cases": [
+          {
+            "engines": {
+              "AetherMC": {
+                "init_s": 1.4037,
+                "keff": null,
+                "keff_std": null,
+                "lost": 0,
+                "rate_active": 70681.4,
+                "tally_mean": 0.6814742095154863,
+                "tally_std": 0.0024919433794582894,
+                "transport_s": 2.7687
+              },
+              "Double-Down": {
+                "init_s": 1.7353,
+                "keff": null,
+                "keff_std": null,
+                "lost": 0,
+                "rate_active": 39704.9,
+                "tally_mean": 0.6814437608041801,
+                "tally_std": 0.002156605968875069,
+                "transport_s": 5.0122
+              },
+              "MOAB DAGMC": {
+                "init_s": 2.3363,
+                "keff": null,
+                "keff_std": null,
+                "lost": 0,
+                "rate_active": 4091.8,
+                "tally_mean": 0.6814437608041797,
+                "tally_std": 0.002156605968875069,
+                "transport_s": 48.841
+              }
+            },
+            "name": "1_Tokamak_DT_Fusion_102kTris"
+          },
+          {
+            "engines": {
+              "AetherMC": {
+                "init_s": 0.52304,
+                "keff": 0.47841,
+                "keff_std": 0.00123,
+                "lost": 0,
+                "rate_active": 257537.0,
+                "tally_mean": null,
+                "tally_std": null,
+                "transport_s": 1.4391
+              },
+              "Double-Down": {
+                "init_s": 0.68369,
+                "keff": 0.47628,
+                "keff_std": 0.00158,
+                "lost": 0,
+                "rate_active": 114274.0,
+                "tally_mean": null,
+                "tally_std": null,
+                "transport_s": 3.3089
+              },
+              "MOAB DAGMC": {
+                "init_s": 1.0577,
+                "keff": 0.47628,
+                "keff_std": 0.00158,
+                "lost": 0,
+                "rate_active": 16576.6,
+                "tally_mean": null,
+                "tally_std": null,
+                "transport_s": 22.697
+              }
+            },
+            "name": "2_PebbleBed_HTGR_177kTris"
+          },
+          {
+            "engines": {
+              "AetherMC": {
+                "init_s": 1.7308,
+                "keff": 0.15261,
+                "keff_std": 0.00086,
+                "lost": 0,
+                "rate_active": 436162.0,
+                "tally_mean": null,
+                "tally_std": null,
+                "transport_s": 0.83197
+              },
+              "Double-Down": {
+                "init_s": 1.9159,
+                "keff": 0.15426,
+                "keff_std": 0.00066,
+                "lost": 0,
+                "rate_active": 223864.0,
+                "tally_mean": null,
+                "tally_std": null,
+                "transport_s": 1.6444
+              },
+              "MOAB DAGMC": {
+                "init_s": 1.6654,
+                "keff": 0.15426,
+                "keff_std": 0.00066,
+                "lost": 0,
+                "rate_active": 49680.9,
+                "tally_mean": null,
+                "tally_std": null,
+                "transport_s": 7.5414
+              }
+            },
+            "name": "3_PWR_7x7_Assembly_35kTris"
+          }
+        ],
+        "cross_sections": "cross_sections.xml",
+        "threads": 16
+      },
+      "updated_at": "2027-01-01T18:50:35+06:00"
+    },
+    "raw_ray_tracing": {
+      "data": {
+        "models": [
+          {
+            "mfp_cm": 1.5,
+            "modes": {
+              "asd": {
+                "build_ms": 62.8,
+                "memory_mib": 3.2,
+                "misses": 0,
+                "multi_finite_mrays": 40.7,
+                "multi_infinite_mrays": 40.7,
+                "single_finite_ns": 98.5,
+                "single_infinite_ns": 108.6
+              },
+              "faceted": {
+                "build_ms": 85.9,
+                "memory_mib": 11.8,
+                "misses": 0,
+                "multi_finite_mrays": 22.4,
+                "multi_infinite_mrays": 17.1,
+                "single_finite_ns": 252.4,
+                "single_infinite_ns": 279.7
+              },
+              "xdg": {
+                "build_ms": 68.6,
+                "multi_finite_mrays": 21.5,
+                "multi_infinite_mrays": 19.7,
+                "single_finite_ns": 231.3,
+                "single_infinite_ns": 357.4
+              }
+            },
+            "name": "PWR 7x7",
+            "rays": 250000
+          },
+          {
+            "mfp_cm": 12.0,
+            "modes": {
+              "asd": {
+                "build_ms": 288.6,
+                "memory_mib": 5.2,
+                "misses": 4,
+                "multi_finite_mrays": 71.0,
+                "multi_infinite_mrays": 37.8,
+                "single_finite_ns": 72.4,
+                "single_infinite_ns": 147.4
+              },
+              "faceted": {
+                "build_ms": 176.4,
+                "memory_mib": 30.1,
+                "misses": 0,
+                "multi_finite_mrays": 99.7,
+                "multi_infinite_mrays": 24.1,
+                "single_finite_ns": 91.0,
+                "single_infinite_ns": 332.6
+              },
+              "xdg": {
+                "build_ms": 141.0,
+                "multi_finite_mrays": 64.7,
+                "multi_infinite_mrays": 13.9,
+                "single_finite_ns": 207.8,
+                "single_infinite_ns": 776.8
+              }
+            },
+            "name": "Tokamak blanket",
+            "rays": 250000
+          },
+          {
+            "mfp_cm": 8.0,
+            "modes": {
+              "asd": {
+                "build_ms": 318.3,
+                "memory_mib": 48.9,
+                "misses": 0,
+                "multi_finite_mrays": 66.9,
+                "multi_infinite_mrays": 50.2,
+                "single_finite_ns": 143.7,
+                "single_infinite_ns": 209.4
+              },
+              "faceted": {
+                "build_ms": 272.5,
+                "memory_mib": 49.3,
+                "misses": 0,
+                "multi_finite_mrays": 29.5,
+                "multi_infinite_mrays": 25.2,
+                "single_finite_ns": 156.1,
+                "single_infinite_ns": 293.5
+              },
+              "xdg": {
+                "build_ms": 180.9,
+                "multi_finite_mrays": 31.7,
+                "multi_infinite_mrays": 14.3,
+                "single_finite_ns": 238.6,
+                "single_infinite_ns": 489.5
+              }
+            },
+            "name": "Pebble-bed HTGR",
+            "rays": 250000
+          }
+        ],
+        "requested_rays": 250000,
+        "threads": 16
+      },
+      "updated_at": "2027-01-01T18:48:37+06:00"
+    },
+    "tetmesh": {
+      "data": {
+        "batches": 15,
+        "cases": [
+          {
+            "engines": {
+              "aethermc": {
+                "conservation_error": 8.855028636527735e-16,
+                "init_s": 0.43085,
+                "pearson_r": 1.0,
+                "rate": 225700.0
+              },
+              "moab": {
+                "conservation_error": 4.206138602350658e-15,
+                "init_s": 0.73489,
+                "pearson_r": 1.0,
+                "rate": 23932.9
+              },
+              "xdg": {
+                "conservation_error": 5.0916414660034245e-15,
+                "init_s": 0.55485,
+                "pearson_r": 0.9999999999999999,
+                "rate": 150136.0
+              }
+            },
+            "estimator": "tracklength",
+            "num_tets": 6000
+          },
+          {
+            "engines": {
+              "aethermc": {
+                "conservation_error": 6.641271477395761e-15,
+                "init_s": 0.49141,
+                "pearson_r": 1.0,
+                "rate": 252164.0
+              },
+              "moab": {
+                "conservation_error": 3.5420114546110836e-15,
+                "init_s": 1.6535,
+                "pearson_r": 0.9999999999999999,
+                "rate": 8818.05
+              },
+              "xdg": {
+                "conservation_error": 6.419895761482572e-15,
+                "init_s": 0.62933,
+                "pearson_r": 0.9999999999999999,
+                "rate": 127744.0
+              }
+            },
+            "estimator": "tracklength",
+            "num_tets": 24576
+          },
+          {
+            "engines": {
+              "aethermc": {
+                "conservation_error": 5.0916414660034245e-15,
+                "init_s": 0.53859,
+                "pearson_r": 1.0,
+                "rate": 201380.0
+              },
+              "moab": {
+                "conservation_error": 5.313017181916616e-15,
+                "init_s": 4.6802,
+                "pearson_r": 1.0,
+                "rate": 6067.1
+              },
+              "xdg": {
+                "conservation_error": 3.984762886437467e-15,
+                "init_s": 0.82561,
+                "pearson_r": 1.0,
+                "rate": 102501.0
+              }
+            },
+            "estimator": "tracklength",
+            "num_tets": 82944
+          },
+          {
+            "engines": {
+              "aethermc": {
+                "conservation_error": 4.418731829154164e-15,
+                "init_s": 0.46276,
+                "pearson_r": 1.0,
+                "rate": 242441.0
+              },
+              "moab": {
+                "conservation_error": 2.872175688950202e-15,
+                "init_s": 4.7725,
+                "pearson_r": 0.9999999999999999,
+                "rate": 83628.7
+              },
+              "xdg": {
+                "conservation_error": 3.5349854633233277e-15,
+                "init_s": 0.81851,
+                "pearson_r": 0.9999999999999999,
+                "rate": 195990.0
+              }
+            },
+            "estimator": "collision",
+            "num_tets": 82944
+          }
+        ],
+        "inactive_batches": 5,
+        "particles_per_batch": 25000,
+        "seed": 12345,
+        "threads": 16
+      },
+      "updated_at": "2027-01-01T18:52:44+06:00"
+    }
+  },
+  "updated_at": "2027-01-01T18:52:44+06:00"
+}

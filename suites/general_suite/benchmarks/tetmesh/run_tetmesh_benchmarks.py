@@ -36,6 +36,7 @@ import argparse
 import os
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -47,6 +48,9 @@ import aethermc
 
 SUITE_ROOT = Path(__file__).resolve().parents[2]
 BENCHMARK_ROOT = SUITE_ROOT.parents[1]
+sys.path.insert(0, str(SUITE_ROOT / "scripts"))
+from benchmark_docs import record_section
+
 AETHERMC_ROOT = Path(
     os.environ.get("AETHERMC_ROOT", BENCHMARK_ROOT.parent / "AetherMC")
 ).resolve()
@@ -189,8 +193,12 @@ def run_single(
         check=True,
     )
     stdout = proc.stdout
-    rate = float(re.search(r"Calculation Rate \(active\)\s*=\s*([0-9.eE+-]+)", stdout).group(1))
-    init_s = float(re.search(r"Total time for initialization\s*=\s*([0-9.eE+-]+)", stdout).group(1))
+    rate_match = re.search(r"Calculation Rate \(active\)\s*=\s*([0-9.eE+-]+)", stdout)
+    init_match = re.search(r"Total time for initialization\s*=\s*([0-9.eE+-]+)", stdout)
+    if rate_match is None or init_match is None:
+        raise RuntimeError(f"Could not parse OpenMC timing output for {engine_name} in {sub}")
+    rate = float(rate_match.group(1))
+    init_s = float(init_match.group(1))
 
     n_active = batches - inactive
     with h5py.File(sub / f"statepoint.{batches}.h5", "r") as f:
@@ -231,6 +239,7 @@ def main() -> None:
         f"particles={args.particles:,} x {args.batches} batches ({args.inactive} inactive)\n"
     )
 
+    recorded_cases = []
     for n, est in DEFAULT_CASES:
         ntets = 6 * n * n * n
         with tempfile.TemporaryDirectory() as td:
@@ -276,6 +285,33 @@ def main() -> None:
                     f" [{a['rate']/x['rate']:.2f}x active, {x['init_s']/a['init_s']:.2f}x init, r={r_x:.12f}]"
                 )
             print(line)
+            engine_results = {}
+            for name, result in res.items():
+                correlation = 1.0 if name == "aethermc" else float(
+                    np.corrcoef(a["flux"], result["flux"])[0, 1]
+                )
+                engine_results[name] = {
+                    "rate": result["rate"],
+                    "init_s": result["init_s"],
+                    "conservation_error": result["cons_err"],
+                    "pearson_r": correlation,
+                }
+            recorded_cases.append(
+                {"num_tets": ntets, "estimator": est, "engines": engine_results}
+            )
+
+    record_section(
+        "tetmesh",
+        {
+            "threads": args.threads,
+            "particles_per_batch": args.particles,
+            "batches": args.batches,
+            "inactive_batches": args.inactive,
+            "seed": args.seed,
+            "cases": recorded_cases,
+        },
+    )
+    print("Updated docs/benchmarks.md with tetmesh results.")
 
 
 if __name__ == "__main__":

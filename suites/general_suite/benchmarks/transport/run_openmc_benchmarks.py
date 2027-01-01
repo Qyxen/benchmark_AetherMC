@@ -24,6 +24,9 @@ import openmc
 
 SUITE_ROOT = Path(__file__).resolve().parents[2]
 BENCHMARK_ROOT = SUITE_ROOT.parents[1]
+sys.path.insert(0, str(SUITE_ROOT / "scripts"))
+from benchmark_docs import record_section
+
 AETHERMC_ROOT = Path(
     os.environ.get("AETHERMC_ROOT", BENCHMARK_ROOT.parent / "AetherMC")
 ).resolve()
@@ -113,7 +116,7 @@ def run_engine(
         print(f"  [ERROR] {label} failed (rc={proc.returncode}):")
         print(proc.stdout[-1500:])
         print(proc.stderr[-1500:])
-        return None
+        raise RuntimeError(f"OpenMC run failed for {label} with exit code {proc.returncode}")
     parsed = parse_openmc_output(proc.stdout)
     parsed["wall_s"] = wall
 
@@ -313,6 +316,7 @@ def run_benchmark_suite():
         ("3_PWR_7x7_Assembly_35kTris", setup_pwr_case, 15000),
     ]
 
+    recorded_cases = []
     for cname, setup_fn, n_p in cases:
         print("\n" + "=" * 86)
         print(f"  OPENMC FULL ENDF/B-VIII.0 SIMULATION: {cname}")
@@ -323,6 +327,8 @@ def run_benchmark_suite():
         r_moab = run_engine(cdir, "moab_dagmc", args.openmc_moab, args.cross_sections, h5m, False, threads=args.threads) if args.openmc_moab else None
         r_dd = run_engine(cdir, "double_down", args.openmc_dd, args.cross_sections, h5m, False, threads=args.threads) if args.openmc_dd else None
         r_ae = run_engine(cdir, "aethermc", args.openmc_aether, args.cross_sections, h5m, True, threads=args.threads)
+        if r_ae is None:
+            raise RuntimeError(f"AetherMC OpenMC run did not produce results for {cname}")
 
         if r_ae and r_ae["aether_msg"]:
             print(" ", r_ae["aether_msg"])
@@ -342,6 +348,38 @@ def run_benchmark_suite():
             else:
                 phys = f"lost={r['lost']}"
             print(f"  {name:<28} {r['init_s']:>8.3f} {r['transport_s']:>10.3f} {rate:>13.1f} {sp_dag:>9.2f}x {sp_dd:>7.2f}x   {phys}")
+
+        engine_results = {}
+        for label, result in (
+            ("MOAB DAGMC", r_moab),
+            ("Double-Down", r_dd),
+            ("AetherMC", r_ae),
+        ):
+            if result is not None:
+                engine_results[label] = {
+                    key: result.get(key)
+                    for key in (
+                        "init_s",
+                        "transport_s",
+                        "rate_active",
+                        "keff",
+                        "keff_std",
+                        "tally_mean",
+                        "tally_std",
+                        "lost",
+                    )
+                }
+        recorded_cases.append({"name": cname, "engines": engine_results})
+
+    record_section(
+        "openmc_transport",
+        {
+            "threads": args.threads,
+            "cross_sections": Path(args.cross_sections).name,
+            "cases": recorded_cases,
+        },
+    )
+    print("Updated docs/benchmarks.md with OpenMC transport results.")
 
 
 if __name__ == "__main__":

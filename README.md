@@ -13,10 +13,20 @@ added without mixing their inputs and results.
 Topic-focused suites can be added under `suites/` as they are developed, for
 example `tokamak/` and `fission/`.
 
+[Full benchmark guide](docs/benchmarks.md) · [Documentation index](docs/index.md)
+
+Successful section runs update the guide automatically using the persisted
+[latest-results data](docs/results/latest_benchmarks.json).
+
 ## Layout
 
 ```text
 benchmark_AetherMC/
+├── docs/
+│   ├── benchmarks.md
+│   └── results/
+│       ├── latest_benchmarks.json
+│       └── 2027-01-01-raw-ray-tracing.md
 ├── suites/
 │   └── general_suite/
 │       ├── benchmarks/
@@ -34,5 +44,6 @@ benchmark_AetherMC/
 └── README.md
 ```
 
-Generated models, build products, and results are kept with their suite rather
-than in the AetherMC source repository.
+Generated models and build products stay with their suite; benchmark reports
+and result data stay in this repository. AetherMC has no dependency on this
+benchmark project.

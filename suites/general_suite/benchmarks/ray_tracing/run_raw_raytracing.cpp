@@ -11,16 +11,16 @@
 //   g++ -O3 -std=c++17 -march=native -fopenmp \
 //     -I"$AETHERMC_ROOT/include" \
 //     benchmarks/ray_tracing/run_raw_raytracing.cpp \
-//     -L"$AETHERMC_ROOT/build/aethermc" -laethermc \
-//     -Wl,-rpath,"$AETHERMC_ROOT/build/aethermc" -o build/run_raw_raytracing
+//     -L"$AETHERMC_ROOT/build" -laethermc \
+//     -Wl,--allow-shlib-undefined -Wl,-rpath,"$AETHERMC_ROOT/build" -o build/run_raw_raytracing
 //
 // Build (with optional XDG + Embree 4 + MOAB comparison):
 //   g++ -O3 -std=c++17 -march=native -fopenmp \
 //     -DAETHERMC_BENCH_XDG -DXDG_EMBREE4 -DXDG_ENABLE_EMBREE -DXDG_ENABLE_MOAB \
 //     -I"$AETHERMC_ROOT/include" -I"$XDG_PREFIX/include" -I"$EMBREE_PREFIX/include" -I"$MOAB_PREFIX/include" -I/usr/include/eigen3 \
 //     benchmarks/ray_tracing/run_raw_raytracing.cpp \
-//     -L"$AETHERMC_ROOT/build/aethermc" -laethermc -L"$XDG_PREFIX/lib" -lxdg -L"$EMBREE_PREFIX/lib" -lembree4 -L"$MOAB_PREFIX/lib" -lMOAB \
-//     -Wl,-rpath,"$AETHERMC_ROOT/build/aethermc:$XDG_PREFIX/lib:$EMBREE_PREFIX/lib:$MOAB_PREFIX/lib" \
+//     -L"$AETHERMC_ROOT/build" -laethermc -L"$XDG_PREFIX/lib" -lxdg -L"$EMBREE_PREFIX/lib" -lembree4 -L"$MOAB_PREFIX/lib" -lMOAB \
+//     -Wl,--allow-shlib-undefined -Wl,-rpath,"$AETHERMC_ROOT/build:$XDG_PREFIX/lib:$EMBREE_PREFIX/lib:$MOAB_PREFIX/lib" \
 //     -o build/run_raw_raytracing_xdg
 //
 // Run:
@@ -28,20 +28,21 @@
 //   ./build/run_raw_raytracing models/generated/tokamak/tokamak_blanket.h5m 12.0
 //   ./build/run_raw_raytracing models/generated/fission/pebble_bed.h5m 8.0
 
-#include "aethermc/aethermc.hpp"
-
-#ifdef AETHERMC_BENCH_XDG
-#include "xdg/xdg.h"
-#endif
-
 #include <chrono>
 #include <cmath>
+#include <cstddef>
 #include <iomanip>
 #include <iostream>
 #include <random>
 #include <string>
 #include <vector>
 #include <omp.h>
+
+#include "aethermc/aethermc.hpp"
+
+#ifdef AETHERMC_BENCH_XDG
+#include "xdg/xdg.h"
+#endif
 
 struct SampledRays {
   std::vector<double> pts;
