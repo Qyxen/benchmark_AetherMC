@@ -1,454 +1,110 @@
-# AetherMC Benchmark, Verification, and Reproduction Guide
+# Benchmarks & Verification
+> **Single-Source-of-Truth Reproducible Benchmark Report**  
+> Generated automatically on **2027-01-02 07:59 UTC** from `suites/general_suite/run.sh`  
+> Hardware: `AMD Ryzen 7 8745H with Radeon 780M Graphics` (`Linux 7.0.0-56-generic`, `x86_64`)
+## Overview & Fair Methodology
+All timing measurements use **median of repeated runs** (`repeats >= 3`), pinned OpenMP thread placement (`OMP_PROC_BIND=close`), **native engine volume resolution** (`find_volume()` / `point_in_volume()` per engine so cross-engine boundary conventions never skew ray counts), isolated **process-level peak RSS delta (`MiB`)**, and live **ENDF/B-VIII.0** nuclear data.
+
+Both AetherMC configurations are evaluated explicitly:
+- **AetherMC (Default Faceted)**: Strict polygon-preserving `QuadPack8 + NC-BVH8 + CSDF` (`enable_analytic_surfaces = false`, default since PR #9) guaranteeing bitwise faceted ray-tracing parity against Embree 4.
+- **AetherMC (Opt-in ASD)**: Explicit `enable_analytic_surfaces = true` / `AETHERMC_ANALYTIC=1` accelerating true analytic cylinders/spheres while still preserving hex/oct prisms and non-analytic freeform meshes (`0%` distilled on the 5-period W7-X Stellarator).
+## 1. 4-Way Standalone C++ CAD Ray-Tracing, Memory & Parity
+Shared pool of **200,000 interior rays** per model (**3 repeats**, **1 thread** and **16 threads**), testing both **finite collision-limited** distances and **unbounded `INF`** queries.
+
+![4-Way CAD Ray-Tracing Comparison](assets/cad_raytracing_comparison.png)
+
+| CAD Model | Engine | 1T Finite / INF (ns) | 16T Finite / INF (Mray/s) | Peak RSS (MiB) | Misses | Notes |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **PWR 7x7 Assembly** (35,328 tris) | MOAB DAGMC | 4021.7 / 5945.3 | **2.4 / 1.6** | 8.1 | 0 | Legacy OBBTree |
+| **PWR 7x7 Assembly** (35,328 tris) | Double-Down (Embree 4) | 177.6 / 251.4 | **52.1 / 38.7** | 21.3 | 0 | Embree 4.4 baseline |
+| **PWR 7x7 Assembly** (35,328 tris) | XDG 0.14.1 (Embree 4) | 217.2 / 321.3 | **46.3 / 33.0** | 19.0 | 0 | MOAB + Embree 4.4 |
+| **PWR 7x7 Assembly** (35,328 tris) | AetherMC (Default Faceted) | 120.2 / 134.2 | **72.7 / 84.8** | 34.2 | 0 | **1.87x** 1T / **2.19x** 16T INF vs DD, Parity `0/200000`, Torture `0/20000` |
+| **PWR 7x7 Assembly** (35,328 tris) | AetherMC (Opt-in ASD) | 94.9 / 88.7 | **85.8 / 130.5** | 5.6 | 0 | `99` analytic vols, **1.87x** 1T Fin vs DD |
+| **ITER D-Torus Tokamak** (102,424 tris) | MOAB DAGMC | 2474.3 / 6811.0 | **1.2 / 0.5** | 16.7 | 0 | Legacy OBBTree |
+| **ITER D-Torus Tokamak** (102,424 tris) | Double-Down (Embree 4) | 286.1 / 886.4 | **41.2 / 17.3** | 56.2 | 0 | Embree 4.4 baseline |
+| **ITER D-Torus Tokamak** (102,424 tris) | XDG 0.14.1 (Embree 4) | 293.6 / 823.9 | **41.0 / 13.6** | 44.3 | 0 | MOAB + Embree 4.4 |
+| **ITER D-Torus Tokamak** (102,424 tris) | AetherMC (Default Faceted) | 163.8 / 371.1 | **76.2 / 33.3** | 46.6 | 0 | **2.39x** 1T / **1.92x** 16T INF vs DD, Parity `0/200000`, Torture `0/20000` |
+| **ITER D-Torus Tokamak** (102,424 tris) | AetherMC (Opt-in ASD) | 80.4 / 134.9 | **97.8 / 86.0** | 8.4 | 0 | `5` analytic vols, **3.56x** 1T Fin vs DD |
+| **Pebble-Bed HTGR** (176,304 tris) | MOAB DAGMC | 2739.5 / 5327.3 | **1.2 / 0.7** | 24.4 | 0 | Legacy OBBTree |
+| **Pebble-Bed HTGR** (176,304 tris) | Double-Down (Embree 4) | 298.6 / 577.2 | **39.7 / 22.7** | 94.8 | 0 | Embree 4.4 baseline |
+| **Pebble-Bed HTGR** (176,304 tris) | XDG 0.14.1 (Embree 4) | 316.5 / 620.2 | **39.8 / 18.9** | 83.9 | 0 | MOAB + Embree 4.4 |
+| **Pebble-Bed HTGR** (176,304 tris) | AetherMC (Default Faceted) | 152.6 / 221.1 | **64.7 / 54.9** | 114.6 | 0 | **2.61x** 1T / **2.42x** 16T INF vs DD, Parity `0/200000`, Torture `0/20000` |
+| **Pebble-Bed HTGR** (176,304 tris) | AetherMC (Opt-in ASD) | 157.8 / 227.4 | **64.1 / 54.4** | 115.0 | 0 | `0` analytic vols (pure freeform Q8) |
+| **Twisted W7-X Stellarator** (96,024 tris) | MOAB DAGMC | 4280.0 / 7678.1 | **0.8 / 0.5** | 16.4 | 0 | Legacy OBBTree |
+| **Twisted W7-X Stellarator** (96,024 tris) | Double-Down (Embree 4) | 1083.6 / 1689.3 | **12.5 / 9.1** | 50.6 | 0 | Embree 4.4 baseline |
+| **Twisted W7-X Stellarator** (96,024 tris) | XDG 0.14.1 (Embree 4) | 1178.8 / 1964.4 | **9.4 / 4.8** | 41.4 | 0 | MOAB + Embree 4.4 |
+| **Twisted W7-X Stellarator** (96,024 tris) | AetherMC (Default Faceted) | 335.4 / 491.6 | **28.7 / 20.4** | 38.3 | 0 | **3.44x** 1T / **2.25x** 16T INF vs DD, Parity `0/200000`, Torture `0/20000` |
+| **Twisted W7-X Stellarator** (96,024 tris) | AetherMC (Opt-in ASD) | 323.4 / 496.9 | **43.1 / 19.2** | 38.3 | 0 | `0` analytic vols (pure freeform Q8) |
+
+## 2. Full-Transport OpenMC (ENDF/B-VIII.0, CAD & CSG)
+All runs executed with OpenMC **16 threads**, RNG seed `12345`, **median of 3 runs**, and **0 lost particles**.
+
+![OpenMC Transport Throughput](assets/openmc_transport_comparison.png)
+
+| Reactor Benchmark | Engine | Active Rate (p/s) | Sim Time (s) | Speedup vs MOAB / DD | Physics Result (`k_eff` or `TBR`) | Lost |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **PWR 7x7 Assembly** | MOAB DAGMC | **16,934** | 5.91 | 1.00x / 0.14x | k_eff = `0.49116 +/- 0.00334` | 0 |
+| **PWR 7x7 Assembly** | Double-Down (Embree 4) | **125,383** | 0.76 | 7.40x / 1.00x | k_eff = `0.49116 +/- 0.00334` | 0 |
+| **PWR 7x7 Assembly** | AetherMC (Default Faceted) | **205,027** | 0.47 | 12.11x / 1.64x | k_eff = `0.49116 +/- 0.00334` | 0 |
+| **PWR 7x7 Assembly** | AetherMC (Opt-in ASD) | **248,695** | 0.43 | 14.69x / 1.98x | k_eff = `0.48089 +/- 0.00250` | 0 |
+| **PWR 7x7 Assembly** | Native OpenMC CSG | **76,240** | 1.31 | 4.50x / 0.61x | k_eff = `0.48089 +/- 0.00250` | 0 |
+| **ITER D-Torus Tokamak** | MOAB DAGMC | **3,409** | 14.67 | 1.00x / 0.09x | TBR = `0.48343 +/- 0.00362` | 0 |
+| **ITER D-Torus Tokamak** | Double-Down (Embree 4) | **38,480** | 1.30 | 11.29x / 1.00x | TBR = `0.48343 +/- 0.00362` | 0 |
+| **ITER D-Torus Tokamak** | AetherMC (Default Faceted) | **64,917** | 0.77 | 19.04x / 1.69x | TBR = `0.48343 +/- 0.00362` | 0 |
+| **ITER D-Torus Tokamak** | AetherMC (Opt-in ASD) | **78,940** | 0.63 | 23.16x / 2.05x | TBR = `0.48047 +/- 0.00278` | 0 |
+| **Pebble-Bed HTGR** | MOAB DAGMC | **45,114** | 2.17 | 1.00x / 0.15x | k_eff = `0.14988 +/- 0.00083` | 0 |
+| **Pebble-Bed HTGR** | Double-Down (Embree 4) | **297,952** | 0.33 | 6.60x / 1.00x | k_eff = `0.14988 +/- 0.00083` | 0 |
+| **Pebble-Bed HTGR** | AetherMC (Default Faceted) | **419,930** | 0.23 | 9.31x / 1.41x | k_eff = `0.14988 +/- 0.00083` | 0 |
+| **Pebble-Bed HTGR** | AetherMC (Opt-in ASD) | **839,345** | 0.12 | 18.61x / 2.82x | k_eff = `0.14988 +/- 0.00083` | 0 |
+| **Twisted W7-X Stellarator** | MOAB DAGMC | **2,931** | 17.06 | 1.00x / 0.08x | TBR = `0.27288 +/- 0.00116` | 0 |
+| **Twisted W7-X Stellarator** | Double-Down (Embree 4) | **37,723** | 1.33 | 12.87x / 1.00x | TBR = `0.27288 +/- 0.00116` | 0 |
+| **Twisted W7-X Stellarator** | AetherMC (Default Faceted) | **78,410** | 0.64 | 26.75x / 2.08x | TBR = `0.27288 +/- 0.00116` | 0 |
+| **Twisted W7-X Stellarator** | AetherMC (Opt-in ASD) | **77,458** | 0.65 | 26.43x / 2.05x | TBR = `0.27288 +/- 0.00116` | 0 |
+| **OpenMC Reflective CAD** | MOAB DAGMC | **43,063** | 2.29 | 1.00x / 0.20x | k_eff = `1.38863 +/- 0.00419` | 0 |
+| **OpenMC Reflective CAD** | Double-Down (Embree 4) | **213,871** | 0.47 | 4.97x / 1.00x | k_eff = `1.38863 +/- 0.00419` | 0 |
+| **OpenMC Reflective CAD** | AetherMC (Default Faceted) | **415,890** | 0.24 | 9.66x / 1.94x | k_eff = `1.38863 +/- 0.00419` | 0 |
+| **OpenMC Reflective CAD** | AetherMC (Opt-in ASD) | **360,965** | 0.27 | 8.38x / 1.69x | k_eff = `1.38863 +/- 0.00419` | 0 |
+
+## 3. Unstructured Tetrahedral Mesh Tally Benchmark (`AetherMesh` vs MOAB vs XDG)
+Same `.h5m` Tet4 meshes across **MOAB `UnstructuredMesh`**, **XDG `XDGMesh` (Embree 4)**, and **Zero-MOAB `AetherMesh`** (16 threads, `5,000` particles x `10` batches, scoring `flux` + `fission`), including a **non-convex hollow-cavity annular Tet4 mesh** (`r in [4, 10]`).
+
+![AetherMesh Scaling Comparison](assets/aethermesh_tet_comparison.png)
+
+| Tet4 Mesh Case | Estimator | Engine | Rate (p/s) | Init (s) | Pearson `r` | Flux Sum Rel. Err |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| **Box 6,000 tets (10^3 x 6)** | tracklength | MOAB UnstructuredMesh | **4,364** | 0.24 | `1.000000` | `0.00e+00` |
+| **Box 6,000 tets (10^3 x 6)** | tracklength | XDG 0.14.1 XDGMesh (Embree 4) | **44,047** | 0.03 | `1.000000` | `0.00e+00` |
+| **Box 6,000 tets (10^3 x 6)** | tracklength | AetherMesh (Zero-MOAB) | **122,932** | 0.01 | `1.000000` | `0.00e+00` |
+| **Box 24,576 tets (16^3 x 6)** | tracklength | MOAB UnstructuredMesh | **2,721** | 1.15 | `1.000000` | `0.00e+00` |
+| **Box 24,576 tets (16^3 x 6)** | tracklength | XDG 0.14.1 XDGMesh (Embree 4) | **31,460** | 0.10 | `1.000000` | `0.00e+00` |
+| **Box 24,576 tets (16^3 x 6)** | tracklength | AetherMesh (Zero-MOAB) | **103,749** | 0.02 | `1.000000` | `0.00e+00` |
+| **Box 82,944 tets (24^3 x 6)** | tracklength | MOAB UnstructuredMesh | **1,950** | 4.08 | `1.000000` | `0.00e+00` |
+| **Box 82,944 tets (24^3 x 6)** | tracklength | XDG 0.14.1 XDGMesh (Embree 4) | **17,173** | 0.33 | `1.000000` | `0.00e+00` |
+| **Box 82,944 tets (24^3 x 6)** | tracklength | AetherMesh (Zero-MOAB) | **67,839** | 0.06 | `1.000000` | `0.00e+00` |
+| **Box 82,944 tets (24^3 x 6)** | collision | MOAB UnstructuredMesh | **36,738** | 4.12 | `1.000000` | `0.00e+00` |
+| **Box 82,944 tets (24^3 x 6)** | collision | XDG 0.14.1 XDGMesh (Embree 4) | **96,441** | 0.33 | `1.000000` | `0.00e+00` |
+| **Box 82,944 tets (24^3 x 6)** | collision | AetherMesh (Zero-MOAB) | **99,694** | 0.06 | `1.000000` | `0.00e+00` |
+| **Hollow Annulus 9,216 tets** | tracklength | MOAB UnstructuredMesh | **13,458** | 0.54 | `1.000000` | `0.00e+00` |
+| **Hollow Annulus 9,216 tets** | tracklength | XDG 0.14.1 XDGMesh (Embree 4) | **64,123** | 0.04 | `1.000000` | `5.44e-10` |
+| **Hollow Annulus 9,216 tets** | tracklength | AetherMesh (Zero-MOAB) | **188,205** | 0.01 | `1.000000` | `5.39e-10` |
+
+## 4. Fidelity, Safety Guards & Unit Verification
+### Zero-MOAB STL -> `.amc` Bare U-235 Sphere vs Native OpenMC CSG
+| Geometry Mode | `k_eff` +/- `std` | Difference vs Analytic CSG |
+| :--- | :---: | :---: |
+| Native OpenMC CSG (`openmc.Sphere`) | `1.114130 +/- 0.001840` | Reference (0.0 pcm) |
+| AetherMC `.amc` (Default Faceted) | `1.108844 +/- 0.002348` | `-528.6 pcm` |
+| AetherMC `.amc` (Opt-in ASD) | `1.114130 +/- 0.001840` | **`+0.0 pcm`** |
+
+### Polygon Faceted Safety Checks (PR #9 Guard)
+| Prism Test | ASD Flag | Analytic Distilled | Volume Rel. Error | Status |
+| :--- | :---: | :---: | :---: | :---: |
+| Hexagonal Prism (r=10, h=400) | `False` | `False` | `5.60e-16` | PASS |
+| Hexagonal Prism (r=10, h=400) | `True` | `False` | `5.60e-16` | PASS |
+| Octagonal Prism (r=10, h=60) | `False` | `False` | `2.14e-16` | PASS |
+| Octagonal Prism (r=10, h=60) | `True` | `False` | `2.14e-16` | PASS |
+
+### C++ Core & TetMesh Unit Suites
+- `test_aethermc_core`: **PASS** (1 checks passed)
+- `test_aethermc_tetmesh`: **PASS** (6 checks passed)
 
-This page describes the complete general benchmark suite: raw CAD ray tracing,
-end-to-end OpenMC transport, STL-to-AMC analytic verification, and unstructured
-tetrahedral mesh tallies.
-
-## Results status and provenance
-
-The page distinguishes two result sets:
-
-1. **Full-comparison reference results** are the results previously reported in
-   AetherMC's former benchmark guide. The latest local rerun appears in the
-   automatically updated results below; historical reference values remain
-   separately labeled.
-2. **Local raw ray-tracing results** from the initial 2027-01-01 run are
-   preserved in [the dated run record](results/2027-01-01-raw-ray-tracing.md).
-
-The initial raw run reported **4 missed tokamak rays in full ASD mode**.
-Follow-up reproduced all four as invalid starts: the harness sampled volume IDs
-with the faceted engine, while ASD classified those origins in adjacent
-volumes. The recorded count is preserved as raw output, but it is not evidence
-of misses from ASD-valid starts. The raw-ray harness still needs this sampling
-mismatch corrected and rerun.
-
-The generated values are backed by
-[`results/latest_benchmarks.json`](results/latest_benchmarks.json), which each
-section runner updates alongside this page.
-
-<!-- AUTO-GENERATED RESULTS: START -->
-
-## Latest automated results
-
-Generated by the benchmark runners from their latest successful outputs. Sections update independently when their corresponding runner completes.
-
-- Last refreshed: 2027-01-01T18:52:44+06:00
-- AetherMC revision: `72dc08b`
-- Machine: x86_64 / Linux
-
-_Updated: 2027-01-01T18:48:37+06:00_
-
-Configuration: 16 threads.
-
-### Raw CAD ray tracing
-
-| Model | Mode | Rays | 1T finite / INF (ns/ray) | Threads finite / INF (Mray/s) | Build (ms) | Memory (MiB) | Misses |
-|---|---|---:|---:|---:|---:|---:|---:|
-| PWR 7x7 (1.50 cm) | Faceted (Q8) | 250000 | 252.40 / 279.70 | 22.40 / 17.10 | 85.90 | 11.80 | 0 |
-| PWR 7x7 (1.50 cm) | Full (ASD) | 250000 | 98.50 / 108.60 | 40.70 / 40.70 | 62.80 | 3.20 | 0 |
-| PWR 7x7 (1.50 cm) | XDG (Embree 4 + MOAB) | 250000 | 231.30 / 357.40 | 21.50 / 19.70 | 68.60 | n/a | n/a |
-| Tokamak blanket (12.00 cm) | Faceted (Q8) | 250000 | 91.00 / 332.60 | 99.70 / 24.10 | 176.40 | 30.10 | 0 |
-| Tokamak blanket (12.00 cm) | Full (ASD) | 250000 | 72.40 / 147.40 | 71.00 / 37.80 | 288.60 | 5.20 | 4 |
-| Tokamak blanket (12.00 cm) | XDG (Embree 4 + MOAB) | 250000 | 207.80 / 776.80 | 64.70 / 13.90 | 141.00 | n/a | n/a |
-| Pebble-bed HTGR (8.00 cm) | Faceted (Q8) | 250000 | 156.10 / 293.50 | 29.50 / 25.20 | 272.50 | 49.30 | 0 |
-| Pebble-bed HTGR (8.00 cm) | Full (ASD) | 250000 | 143.70 / 209.40 | 66.90 / 50.20 | 318.30 | 48.90 | 0 |
-| Pebble-bed HTGR (8.00 cm) | XDG (Embree 4 + MOAB) | 250000 | 238.60 / 489.50 | 31.70 / 14.30 | 180.90 | n/a | n/a |
-
-_Updated: 2027-01-01T18:50:35+06:00_
-
-Configuration: 16 threads.
-
-### OpenMC transport
-
-| Case | Engine | Init (s) | Transport (s) | Active rate (p/s) | Speedup vs MOAB / DD | k-effective / tally | Lost particles |
-|---|---|---:|---:|---:|---:|---|---:|
-| 1_Tokamak_DT_Fusion_102kTris | AetherMC | 1.40 | 2.77 | 70681.4 | 17.27x / 1.78x | 0.68147 +/- 0.00249 | 0 |
-| 1_Tokamak_DT_Fusion_102kTris | Double-Down | 1.74 | 5.01 | 39704.9 | n/a | 0.68144 +/- 0.00216 | 0 |
-| 1_Tokamak_DT_Fusion_102kTris | MOAB DAGMC | 2.34 | 48.84 | 4091.8 | n/a | 0.68144 +/- 0.00216 | 0 |
-| 2_PebbleBed_HTGR_177kTris | AetherMC | 0.52 | 1.44 | 257537.0 | 15.54x / 2.25x | k=0.47841 +/- 0.00123 | 0 |
-| 2_PebbleBed_HTGR_177kTris | Double-Down | 0.68 | 3.31 | 114274.0 | n/a | k=0.47628 +/- 0.00158 | 0 |
-| 2_PebbleBed_HTGR_177kTris | MOAB DAGMC | 1.06 | 22.70 | 16576.6 | n/a | k=0.47628 +/- 0.00158 | 0 |
-| 3_PWR_7x7_Assembly_35kTris | AetherMC | 1.73 | 0.83 | 436162.0 | 8.78x / 1.95x | k=0.15261 +/- 0.00086 | 0 |
-| 3_PWR_7x7_Assembly_35kTris | Double-Down | 1.92 | 1.64 | 223864.0 | n/a | k=0.15426 +/- 0.00066 | 0 |
-| 3_PWR_7x7_Assembly_35kTris | MOAB DAGMC | 1.67 | 7.54 | 49680.9 | n/a | k=0.15426 +/- 0.00066 | 0 |
-
-_Updated: 2027-01-01T18:52:44+06:00_
-
-Configuration: 16 threads.
-
-### Unstructured tetrahedral tallies
-
-| Mesh | Estimator | Engine | Active rate (p/s) | Init (s) | Speedup vs MOAB / XDG (rate; init) | Conservation error | Pearson r vs. AetherMesh |
-|---:|---|---|---:|---:|---|---:|---:|
-| 6,000 | tracklength | aethermc | 225700.0 | 0.43 | 9.43x; 1.71x / 1.50x; 1.29x | 8.855e-16 | 1.000000000000 |
-| 6,000 | tracklength | moab | 23932.9 | 0.73 | n/a | 4.206e-15 | 1.000000000000 |
-| 6,000 | tracklength | xdg | 150136.0 | 0.55 | n/a | 5.092e-15 | 1.000000000000 |
-| 24,576 | tracklength | aethermc | 252164.0 | 0.49 | 28.60x; 3.36x / 1.97x; 1.28x | 6.641e-15 | 1.000000000000 |
-| 24,576 | tracklength | moab | 8818.0 | 1.65 | n/a | 3.542e-15 | 1.000000000000 |
-| 24,576 | tracklength | xdg | 127744.0 | 0.63 | n/a | 6.420e-15 | 1.000000000000 |
-| 82,944 | tracklength | aethermc | 201380.0 | 0.54 | 33.19x; 8.69x / 1.96x; 1.53x | 5.092e-15 | 1.000000000000 |
-| 82,944 | tracklength | moab | 6067.1 | 4.68 | n/a | 5.313e-15 | 1.000000000000 |
-| 82,944 | tracklength | xdg | 102501.0 | 0.83 | n/a | 3.985e-15 | 1.000000000000 |
-| 82,944 | collision | aethermc | 242441.0 | 0.46 | 2.90x; 10.31x / 1.24x; 1.77x | 4.419e-15 | 1.000000000000 |
-| 82,944 | collision | moab | 83628.7 | 4.77 | n/a | 2.872e-15 | 1.000000000000 |
-| 82,944 | collision | xdg | 195990.0 | 0.82 | n/a | 3.535e-15 | 1.000000000000 |
-
-_Updated: 2027-01-01T18:50:46+06:00_
-
-Configuration: 16 threads.
-
-### STL-to-AMC / analytic CSG integration
-
-Integration tests: **8 passed**, **0 skipped**, **0 failed**.
-
-| Check | Measured output |
-|---|---|
-| MGXS CI | `STL->AMC k=1.3920 (CSG 1.3920) &#124; Hybrid k=1.2486 &#124; Refl .h5m k=1.5797 &#124; 0 lost` |
-| AetherMesh CI | `1296 tets &#124; TL err=3.31e-16 &#124; COL err=4.46e-14 &#124; VTK=tally_3.10.vtk` |
-| STL->AMC vs CSG | `k_amc=1.43230+/-0.00350 (266438 p/s) &#124; k_csg=1.43230+/-0.00350 (275060 p/s) &#124; diff=0.00000` |
-| refl/dagmc.h5m | `k_eff=1.39454+/-0.00225 &#124; 240060 p/s` |
-| PWR 7x7 .h5m | `k_eff=0.15296+/-0.00094 &#124; 389463 p/s` |
-| Tokamak .h5m | `TBR=0.82329+/-0.00221 &#124; 106772 p/s` |
-
-
-_Updated: 2027-01-01T18:48:44+06:00_
-
-Configuration: 16 threads.
-
-### MOAB / Double-Down geometry verification
-
-Configuration: 16 threads, 50,000 verification rays and 200,000 benchmark rays per model.
-
-The runner stores and publishes the complete measured output, including per-model correctness checks and timing results:
-
-```text
-
-================================================================================
-  MODEL: PWR 7x7 Fuel Assembly (60k tris) (models/generated/fission/pwr_assembly.h5m)
-================================================================================
-IPC already exists!
-Geometry: 102 vols (49 convex, 1 small, 52 BVH8), 101 surfs, 35316 unique tris
-CSDF Grid: 64x64x64 (66032/262144 interior = 25.19%), Memory: 11.84 MB
-Build Time (ms): MOAB OBBTree = 77.38 | Double-Down Embree = 56.07 | AetherMC Full = 95.21 (BVH8=32.93, CSDF=53.48)
-VERIFICATION (50000 rays):
-  AETHER missed=0 | DD missed=0 | dist_mismatch(>1e-8)=0 | surf_mismatch=0 | max_rel_err=6.23e-12
-  CSDF short-circuit errors=0 | find_volume mismatches (10k)=0
-  WATERTIGHTNESS TORTURE: vertex-aimed=0/10000 misses | edge-aimed=0/10000 misses
-
---- SINGLE-THREAD RAY_FIRE THROUGHPUT ---
-  1. MOAB DAGMC (OBBTree)                        3731.5 ns/ray      0.27 Mray/s  (baseline 1.0x)
-  2. Double-Down (Intel Embree 4.4)               348.1 ns/ray      2.87 Mray/s  (10.72x vs DAGMC)
-  3. AetherMC [BVH8+AVX512 Woop8, inf]            144.9 ns/ray      6.90 Mray/s  (25.75x vs DAGMC, 2.40x vs DD)
-  4. AetherMC [+Convex Fast-Path, inf]            133.7 ns/ray      7.48 Mray/s  (27.91x vs DAGMC, 2.60x vs DD)
-  5. AetherMC [FULL + CSDF + d_coll]              154.4 ns/ray      6.48 Mray/s  (24.17x vs DAGMC, 2.26x vs DD) [CSDF short-circuit=7.3%]
-
---- SINGLE-THREAD FIND_VOLUME THROUGHPUT ---
-  Double-Down find_volume (Global Embree)         635.7 ns/ray      1.57 Mray/s  (baseline)
-  AetherMC find_volume (CSDF + Global BVH8)       358.9 ns/ray      2.79 Mray/s  (1.77x vs Double-Down)
-
---- MULTI-THREAD (16 THREADS) RAY_FIRE THROUGHPUT ---
-  Double-Down (Embree 4.4)                         29.36 Mray/s  (baseline)
-  AetherMC [Unbounded, inf]                        56.77 Mray/s  (1.93x vs DD)
-  AetherMC [FULL + CSDF + d_coll]                  67.28 Mray/s  (2.29x vs DD)
-
-================================================================================
-  MODEL: ITER-Style D-Torus Tokamak (102k tris, 100% NON-CONVEX) (models/generated/tokamak/tokamak_blanket.h5m)
-================================================================================
-IPC already exists!
-Geometry: 7 vols (0 convex, 1 small, 6 BVH8), 6 surfs, 102424 unique tris
-CSDF Grid: 64x64x64 (173224/262144 interior = 66.08%), Memory: 30.14 MB
-Build Time (ms): MOAB OBBTree = 268.07 | Double-Down Embree = 111.05 | AetherMC Full = 187.46 (BVH8=104.04, CSDF=60.24)
-VERIFICATION (50000 rays):
-  AETHER missed=0 | DD missed=0 | dist_mismatch(>1e-8)=0 | surf_mismatch=0 | max_rel_err=1.15e-12
-  CSDF short-circuit errors=0 | find_volume mismatches (10k)=0
-  WATERTIGHTNESS TORTURE: vertex-aimed=0/10000 misses | edge-aimed=0/10000 misses
-
---- SINGLE-THREAD RAY_FIRE THROUGHPUT ---
-  1. MOAB DAGMC (OBBTree)                        6640.4 ns/ray      0.15 Mray/s  (baseline 1.0x)
-  2. Double-Down (Intel Embree 4.4)               979.2 ns/ray      1.02 Mray/s  (6.78x vs DAGMC)
-  3. AetherMC [BVH8+AVX512 Woop8, inf]            350.0 ns/ray      2.86 Mray/s  (18.97x vs DAGMC, 2.80x vs DD)
-  4. AetherMC [+Convex Fast-Path, inf]            347.9 ns/ray      2.87 Mray/s  (19.09x vs DAGMC, 2.81x vs DD)
-  5. AetherMC [FULL + CSDF + d_coll]              144.1 ns/ray      6.94 Mray/s  (46.08x vs DAGMC, 6.79x vs DD) [CSDF short-circuit=77.0%]
-
---- SINGLE-THREAD FIND_VOLUME THROUGHPUT ---
-  Double-Down find_volume (Global Embree)        1513.2 ns/ray      0.66 Mray/s  (baseline)
-  AetherMC find_volume (CSDF + Global BVH8)       303.4 ns/ray      3.30 Mray/s  (4.99x vs Double-Down)
-
---- MULTI-THREAD (16 THREADS) RAY_FIRE THROUGHPUT ---
-  Double-Down (Embree 4.4)                         13.56 Mray/s  (baseline)
-  AetherMC [Unbounded, inf]                        25.43 Mray/s  (1.88x vs DD)
-  AetherMC [FULL + CSDF + d_coll]                  86.42 Mray/s  (6.37x vs DD)
-
-================================================================================
-  MODEL: Pebble-Bed HTGR 216 Spheres (177k tris) (models/generated/fission/pebble_bed.h5m)
-================================================================================
-IPC already exists!
-Geometry: 220 vols (0 convex, 1 small, 219 BVH8), 219 surfs, 176920 unique tris
-CSDF Grid: 64x64x64 (196768/262144 interior = 75.06%), Memory: 49.34 MB
-Build Time (ms): MOAB OBBTree = 459.09 | Double-Down Embree = 138.50 | AetherMC Full = 296.52 (BVH8=218.58, CSDF=37.03)
-VERIFICATION (50000 rays):
-  AETHER missed=0 | DD missed=0 | dist_mismatch(>1e-8)=0 | surf_mismatch=0 | max_rel_err=2.82e-13
-  CSDF short-circuit errors=0 | find_volume mismatches (10k)=0
-  WATERTIGHTNESS TORTURE: vertex-aimed=0/10000 misses | edge-aimed=0/10000 misses
-
---- SINGLE-THREAD RAY_FIRE THROUGHPUT ---
-  1. MOAB DAGMC (OBBTree)                        4103.7 ns/ray      0.24 Mray/s  (baseline 1.0x)
-  2. Double-Down (Intel Embree 4.4)               462.7 ns/ray      2.16 Mray/s  (8.87x vs DAGMC)
-  3. AetherMC [BVH8+AVX512 Woop8, inf]            219.4 ns/ray      4.56 Mray/s  (18.71x vs DAGMC, 2.11x vs DD)
-  4. AetherMC [+Convex Fast-Path, inf]            212.7 ns/ray      4.70 Mray/s  (19.30x vs DAGMC, 2.18x vs DD)
-  5. AetherMC [FULL + CSDF + d_coll]              117.8 ns/ray      8.49 Mray/s  (34.84x vs DAGMC, 3.93x vs DD) [CSDF short-circuit=55.6%]
-
---- SINGLE-THREAD FIND_VOLUME THROUGHPUT ---
-  Double-Down find_volume (Global Embree)         713.0 ns/ray      1.40 Mray/s  (baseline)
-  AetherMC find_volume (CSDF + Global BVH8)       195.5 ns/ray      5.12 Mray/s  (3.65x vs Double-Down)
-
---- MULTI-THREAD (16 THREADS) RAY_FIRE THROUGHPUT ---
-  Double-Down (Embree 4.4)                         19.80 Mray/s  (baseline)
-  AetherMC [Unbounded, inf]                        33.14 Mray/s  (1.67x vs DD)
-  AetherMC [FULL + CSDF + d_coll]                  52.24 Mray/s  (2.64x vs DD)
-```
-<!-- AUTO-GENERATED RESULTS: END -->
-
-## Hardware and software
-
-| Parameter | Reference full-comparison run | Local raw-ray run |
-|---|---|---|
-| CPU | AMD Ryzen 7 8745H, 8 cores / 16 threads, Zen 4, AVX-512 | AMD Ryzen 7 8745H, 16 logical CPUs |
-| Compiler | GCC 15.2.0, `-O3 -march=native`, OpenMP | g++ 15.2.0, `-O3 -std=c++17 -march=native -fopenmp` |
-| Monte Carlo | OpenMC 0.16.0, continuous-energy ENDF/B-VIII.0 | Not used |
-| AetherMC | Standalone zero-MOAB / zero-DAGMC / zero-Embree / zero-libMesh | Source revision `72dc08b`; C++ library rebuilt before execution |
-| OS | Not specified in reference report | Linux x86_64, kernel `7.0.0-56-generic` |
-
-The reference comparison engines are MOAB DAGMC (OBBTree), Double-Down with
-Intel Embree 4.4.0, XDG 0.14.1 with Intel Embree 4.4.0, and MOAB
-`UnstructuredMesh`.
-
-## Benchmark models
-
-| Model | Description |
-|---|---|
-| **PWR 7×7 fuel assembly** (`pwr_assembly.h5m`) | Reference model: 35,316 triangles and 102 volumes, including 49 fuel pins, hollow Zircaloy cladding, water moderator, steel shroud, and graveyard. |
-| **ITER-style D-torus tokamak** (`tokamak_blanket.h5m`) | Reference model: 102,424 triangles and 7 volumes; non-convex toroidal shells for first wall, LiPb breeding blanket, steel shield, and graveyard. |
-| **Pebble-bed HTGR** (`pebble_bed.h5m`) | Reference model: 177,000+ triangles and 220 volumes, with 216 tessellated UO₂ fuel pebbles, helium coolant, graphite reflector, and graveyard. |
-| **OpenMC reflective CAD test** (`refl/dagmc.h5m`) | Upstream OpenMC regression geometry used to check reflective CAD boundaries. |
-
-The general-suite model generator is
-[`gen_cad_models.cpp`](../suites/general_suite/models/generators/gen_cad_models.cpp).
-Generated models are stored outside the AetherMC source tree under
-`suites/general_suite/models/generated/{fission,tokamak}/`. The local raw run
-used existing model inputs from the AetherMC checkout; their checksums are
-recorded in the [run record](results/2027-01-01-raw-ray-tracing.md).
-
-## 1. Raw CAD ray tracing, memory, and watertightness
-
-The raw ray benchmark measures finite-distance and unbounded ray queries in
-faceted and full analytic-surface-distillation (ASD) modes. The comparison
-benchmark also performs ray/volume parity checks against the other engines.
-
-The reference AetherMC acceleration stack combines:
-
-- **Aether-ASD:** certifies selected closed manifold spheres, capped cylinders,
-  and axisymmetric surfaces of revolution and distills them into analytic
-  primitives.
-- **QuadPack8 + NC-BVH8:** groups adjacent same-surface triangles into
-  SIMD-friendly watertight leaves and uses quantized normal cones for
-  directional BVH culling.
-- **Anisotropic CSDF and inscribed safe primitives:** conservatively
-  short-circuit ray segments that cannot reach a boundary.
-
-### Full-comparison reference measurements
-
-These are the previously published AetherMC full-comparison results, not
-measurements from the local run:
-
-| CAD model | MOAB DAGMC 1T (ns) | Double-Down 1T (ns) | XDG 1T (ns) | AetherMC 1T finite / INF (ns) | 1T speedup vs. DAGMC / DD / XDG | 16T baseline → AetherMC (Mray/s) | Build / RAM |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **PWR 7×7** (35k tris) | 2,862 | 256.3 | 259.1 | **87.3 / 96.8** | **32.8× / 2.94× / 2.97×** | DD 30.0 / XDG 17.5 → **104.1** (3.47× / 5.95×) | **50 ms / 3.2 MB** |
-| **ITER D-torus tokamak** (102k tris) | 4,690 | 636.7 | 182.7 | **66.3 / 145.5** | **70.7× / 9.60× / 2.76×** | DD 23.5 / XDG 17.5 → **230.7** (9.82× / 13.18×) | **47 ms / 5.4 MB** |
-| **Pebble-bed HTGR** (177k tris) | 2,872 | 343.8 | 216.8 | **72.9 / 100.5** | **39.4× / 4.72× / 2.97×** | DD 35.3 / XDG 14.7 → **139.5** (3.95× / 9.49×) | **54 ms / 7.7 MB** |
-
-Raw ray metrics are maintained in the generated results section above. The
-initial fixed-seed 4-miss tokamak ASD finding is retained in the dated
-[local run record](results/2027-01-01-raw-ray-tracing.md).
-
-### Reference accuracy checks
-
-| Check | Previously reported result |
-|---|---:|
-| Random rays missed (250,000 rays/model) | 0 |
-| Surface-ID / next-volume mismatches vs. brute force | 0 |
-| CSDF false-positive short circuits | 0 |
-| Maximum distance error vs. faceted reference | < 1 × 10⁻¹³ |
-| Vertex- and edge-aimed torture rays missed | 0 / 60,000 |
-
-The full local verification rerun found no parity, CSDF, or torture-ray errors
-in its 50,000-ray/model checks, while the independent 250,000-ray raw run still
-reported four tokamak ASD misses. The latter remains an unresolved finding.
-
-## 2. Continuous-energy OpenMC transport
-
-The previously reported comparison used the same CAD file, materials, source,
-tallies, and RNG seed (`12345`) for each engine. The table below is from the
-published reference run; latest local values appear in the generated section
-above when available.
-
-| Simulation | MOAB DAGMC (p/s) | Double-Down (p/s) | AetherMC (p/s) | AetherMC speedup vs. DAGMC / DD | Reference physics result |
-|---|---:|---:|---:|---:|---|
-| **ITER D-torus tokamak** (14.1 MeV D-T, TBR) | 4,793 | 51,154 | **102,362** | **21.36× / 2.00×** | TBR `0.68147 ± 0.00249` (DD: `0.68144 ± 0.00216`); 0 lost |
-| **Pebble-bed HTGR** (eigenvalue) | 18,374 | 152,011 | **378,578** | **20.60× / 2.49×** | k-effective `0.47841 ± 0.00123` (`0.47628` faceted); 0 lost |
-| **PWR 7×7 assembly** (eigenvalue) | 67,045 | 264,928 | **543,160** | **8.10× / 2.05×** | k-effective `0.15261 ± 0.00086`; reported to match CSG |
-| **Native analytic OpenMC CSG reference** (PWR) | — | — | 411,606 | AetherMC: **1.32× CSG** | k-effective `0.15283 ± 0.00102` |
-| **OpenMC reflective CAD test** | — | 168,050 | **349,787** | **2.08× vs. DD** | k-effective `1.39454 ± 0.00225`; 0 lost |
-
-The reference report attributes the PWR result to Aether-ASD removing the
-polygonal chord bias present in the faceted model. These physics values are
-statistical outputs from the referenced run; they are not promised to match a
-new run bit-for-bit.
-
-## 3. STL → `.amc` compared with analytic CSG
-
-This verification generates a two-part binary STL assembly for a
-water-reflected HEU sphere, stitches the shared faces into `.amc`, and compares
-OpenMC results with an analytic CSG sphere. The static table is historical
-reference data; the latest local integration-test results are shown above.
-
-| Model | k-effective | Bias vs. analytic CSG | Tracking rate (16T) | Lost particles |
-|---|---:|---:|---:|---:|
-| STL → `.amc` (faceted, `AETHERMC_ANALYTIC=0`) | `1.42114 ± 0.00411` | −1,116 pcm | 509,822 p/s | 0 |
-| STL → `.amc` (Aether-ASD, default) | **`1.43230 ± 0.00350`** | **0.0 pcm (bit-exact)** | **925,781 p/s** | 0 |
-| Analytic OpenMC CSG reference | `1.43230 ± 0.00350` | Reference | 961,544 p/s | 0 |
-
-The benchmark-side integration wrapper invokes
-`AetherMC/tests/test_openmc_integration.py` and refreshes the generated results
-section on success. This is a one-way relationship: this benchmark project uses
-AetherMC as the system under test; the AetherMC source repository does not
-depend on this project.
-
-## 4. Unstructured tetrahedral mesh tallies
-
-The historical reference comparison uses a continuous-energy, water-reflected
-UO₂ sphere with the same programmatically generated Tet4 mesh per engine,
-16 threads, 25,000 particles per batch, and RNG seed `12345`. Both `flux` and
-`fission` scores are tallied. The latest local rerun appears above.
-
-| Mesh | Estimator | MOAB (p/s, init s) | XDG (p/s, init s) | AetherMesh (p/s, init s) | Speedup vs. MOAB / XDG | Init speedup vs. MOAB / XDG | Per-tet correlation / conservation error |
-|---|---|---:|---:|---:|---:|---:|---:|
-| 6,000 tets (`10³ × 6`) | Track-length | 29,987; 0.67 | 164,929; 0.48 | **326,338; 0.42** | **10.88× / 1.98×** | **1.58× / 1.14×** | `r=1.000000000000`; `3.76e-15` |
-| 24,576 tets (`16³ × 6`) | Track-length | 10,031; 1.48 | 148,796; 0.55 | **315,943; 0.43** | **31.50× / 2.12×** | **3.46× / 1.28×** | `r=1.000000000000`; `5.31e-15` |
-| 82,944 tets (`24³ × 6`) | Track-length | 6,941; 4.64 | 126,350; 0.76 | **257,368; 0.46** | **37.08× / 2.04×** | **10.10× / 1.65×** | `r=1.000000000000`; `3.32e-15` |
-| 82,944 tets (`24³ × 6`) | Collision | 103,549; 4.66 | 308,289; 0.74 | 290,861; 0.46 | **2.81× / 0.94×** | **10.06× / 1.61×** | `r=1.000000000000`; `4.64e-15` |
-
-The benchmark generates a box Tet4 mesh with `aethermc.TetMesh.from_box()`.
-When `mesh.output = True`, the integration can emit legacy VTK tally files for
-inspection in ParaView.
-
-## 5. Reproducing the benchmark suite
-
-### Requirements
-
-- AetherMC source checkout and a working C++17/OpenMP toolchain.
-- Conda or a compatible environment manager for the automated setup scripts.
-- OpenMC ENDF/B-VIII.0 `cross_sections.xml` for physics benchmarks.
-- MOAB, DAGMC, Embree, Double-Down, and XDG only for the optional baseline
-  comparisons.
-
-Set paths for the AetherMC source and nuclear data. The benchmark repository
-does not need to be placed inside the AetherMC checkout:
-
-```bash
-export AETHERMC_ROOT=/path/to/AetherMC
-export OPENMC_CROSS_SECTIONS=/path/to/endfb-viii.0-hdf5/cross_sections.xml
-cd /path/to/benchmark_AetherMC/suites/general_suite
-```
-
-### Automated runs
-
-Run the AetherMC-only workflow (zero MOAB/DAGMC/Embree baselines):
-
-```bash
-./scripts/run_aethermc_only.sh --threads 16
-```
-
-Run the optional full baseline workflow:
-
-```bash
-./scripts/run_all_baselines.sh --threads 16
-```
-
-The full workflow builds/uses isolated environments, generates reactor models,
-and runs ray tracing, OpenMC transport, integration, and tetmesh sections.
-Both scripts accept `--xs PATH`, `--jobs N`, `--threads N`,
-`--models-dir DIR`, `--aethermc-root DIR`, and `--help`; the full runner also
-accepts `--skip-setup`.
-
-### Run individual sections
-
-**Generate the CAD models** (requires MOAB; the all-baselines script also does
-this automatically):
-
-```bash
-mkdir -p build
-g++ -O3 -std=c++17 \
-  -I"$MOAB_PREFIX/include" -I"$MOAB_PREFIX/include/eigen3" \
-  models/generators/gen_cad_models.cpp \
-  -L"$MOAB_PREFIX/lib" -lMOAB \
-  -Wl,-rpath,"$MOAB_PREFIX/lib" \
-  -o build/gen_cad_models
-build/gen_cad_models models/generated
-```
-
-**Raw ray tracing** (with the standalone AetherMC C++ library and CAD models
-already built):
-
-```bash
-g++ -O3 -std=c++17 -march=native -fopenmp \
-  -I"$AETHERMC_ROOT/include" \
-  benchmarks/ray_tracing/run_raw_raytracing.cpp \
-  -L"$AETHERMC_ROOT/build" -laethermc \
-  -Wl,--allow-shlib-undefined \
-  -Wl,-rpath,"$AETHERMC_ROOT/build" \
-  -o build/run_raw_raytracing
-
-python scripts/run_raw_raytracing.py --binary build/run_raw_raytracing --threads 16
-```
-
-For **OpenMC transport**, use the transport runner. Baseline engines are
-optional:
-
-```bash
-python benchmarks/transport/run_openmc_benchmarks.py --threads 16
-
-python benchmarks/transport/run_openmc_benchmarks.py \
-  --openmc-aether "$AETHERMC_ROOT/build/openmc/bin/openmc" \
-  --openmc-moab /path/to/openmc_moab \
-  --openmc-dd /path/to/openmc_double_down \
-  --threads 16
-```
-
-For **STL → `.amc` vs. analytic CSG**, use the benchmark-side wrapper so the
-results documentation is refreshed:
-
-```bash
-python scripts/run_openmc_integration.py --threads 16
-```
-
-For **tetmesh tallies**:
-
-```bash
-python benchmarks/tetmesh/run_tetmesh_benchmarks.py --threads 16
-
-python benchmarks/tetmesh/run_tetmesh_benchmarks.py \
-  --openmc-aether "$AETHERMC_ROOT/build/openmc/bin/openmc" \
-  --openmc-moab /path/to/openmc_moab \
-  --openmc-xdg /path/to/openmc_xdg \
-  --threads 16
-```
-
-### Reporting new results
-
-For comparable results, record the exact source revisions, model hashes,
-hardware, OS, compiler flags, thread count, and nuclear-data library. Repeat
-timed runs on an otherwise idle machine and report a central value and
-variation. Keep physics output (including lost-particle counts, k-effective,
-TBR, and tally conservation) alongside throughput; do not report performance
-without correctness checks.

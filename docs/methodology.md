@@ -1,62 +1,18 @@
 # Benchmark Methodology
 
-## Raw CAD ray tracing
+This benchmark suite is designed to avoid common apples-to-oranges benchmarking pitfalls when evaluating Monte Carlo CAD and mesh tracking engines.
 
-The raw ray-tracing program
-([`run_raw_raytracing.cpp`](../suites/general_suite/benchmarks/ray_tracing/run_raw_raytracing.cpp))
-loads each reactor `.h5m` geometry, samples interior positions, isotropic
-directions, and finite collision distances, then times batch ray queries.
+## 1. Independent Volume Resolution per Engine
+Previous ad-hoc harnesses sampled points inside one engine and passed integer volume indices into another, producing spurious misses along faceted-vs-analytic boundaries. In `src/bench_raytracing.cpp`, **every engine resolves its own starting volume independently** via its native containment query (`Engine::find_volume`, `double_down::RayTracingInterface::find_volume`, `xdg::XDG::find_volume`, `moab::GeomQueryTool::find_volume`) using identical `(x, y, z, u, v, w)` ray pools.
 
-The run reported here used 250,000 rays per model. The ray generator uses
-`std::mt19937_64` with seed `777`. Each geometry was measured in:
+## 2. Both Default Faceted and Opt-in ASD Modes Evaluated
+Starting in AetherMC PR #9, `enable_analytic_surfaces` defaults to **`false`** (`AETHERMC_ANALYTIC=0`) so faceted CAD polygons—such as hexagonal/octagonal fuel assemblies—are never silently approximated by cylinders. Every CAD benchmark reports **both** configurations separately alongside Embree 4 baselines, plus a **5-period twisted W7-X Stellarator** (`stellarator_blanket.h5m`) where **0%** of surfaces are analytic even with opt-in ASD enabled.
 
-- **Faceted (Q8):** analytic surface distillation disabled.
-- **Full (ASD):** analytic surface distillation enabled.
+## 3. Finite Collision-Limited vs Unbounded (`INF`) Queries
+Real Monte Carlo neutral-particle transport samples a collision distance $d_c = -\ln(\xi)/\Sigma_t$ and queries surfaces only up to `max_dist = d_c`. We report **both** realistic collision-limited queries (testing CSDF / inscribed safe-shape short-circuiting) and strict unbounded `INF` queries (testing raw `QuadPack8 + NC-BVH8` traversal with CSDF short-circuiting bypassed). For every ray short-circuited by CSDF, we explicitly verify that the exact `INF` hit exceeds `max_dist` (`0` false positives).
 
-For each mode, the program reports:
+## 4. Isolated Memory Measurements
+Measuring RSS deltas inside a single process conflates heap fragmentation across sequential engine loads. `bench_raytracing --rss-worker` launches a clean child process per `(model, engine)`, warms up the OpenMP thread pool before baseline sampling, loads only the target engine on one geometry, and reports steady-state `VmRSS` delta (`MiB`). OpenMC runs measure process peak RSS via `/usr/bin/time -v`.
 
-- **1T fin / INF:** nanoseconds per ray for finite maximum distance and
-  unbounded rays, respectively.
-- **16T fin / INF:** aggregate throughput in million rays per second.
-- **Build:** engine build time in milliseconds.
-- **Memory:** engine-reported memory in MiB.
-- **Miss:** number of sampled rays for which the unbounded query returned no
-  surface.
-
-The finite-distance distribution is exponential with a mean free path (MFP)
-chosen per geometry. The unbounded query is a separate workload used to
-measure boundary-search behavior.
-
-## Reproducing the raw run
-
-From `suites/general_suite/`, with a built AetherMC C++ library and the three
-`.h5m` models available:
-
-```bash
-g++ -O3 -std=c++17 -march=native -fopenmp \
-  -I"$AETHERMC_ROOT/include" \
-  benchmarks/ray_tracing/run_raw_raytracing.cpp \
-  -L"$AETHERMC_ROOT/build" -laethermc \
-  -Wl,-rpath,"$AETHERMC_ROOT/build" \
-  -o build/run_raw_raytracing
-
-OMP_NUM_THREADS=16 build/run_raw_raytracing \
-  models/generated/fission/pwr_assembly.h5m 1.5
-OMP_NUM_THREADS=16 build/run_raw_raytracing \
-  models/generated/tokamak/tokamak_blanket.h5m 12.0
-OMP_NUM_THREADS=16 build/run_raw_raytracing \
-  models/generated/fission/pebble_bed.h5m 8.0
-```
-
-For formal comparisons, run multiple repetitions on an otherwise idle machine,
-record the full environment, and report variation (such as median and
-interquartile range). The result page records this initial run as a single
-sample; its timings should not be treated as a universal performance baseline.
-
-## OpenMC transport and tetmesh
-
-The transport and tetrahedral mesh runners need OpenMC-compatible nuclear
-cross-section data. Set `OPENMC_CROSS_SECTIONS` to a valid `cross_sections.xml`
-before running the scripts documented in the
-[general suite guide](../suites/general_suite/README.md). Those physics results
-are intentionally omitted until an actual run can be completed.
+## 5. Statistical Medians & Pinned Threads
+All ray-tracing, OpenMC transport, and TetMesh benchmarks run `--repeats 3` (configurable) with pinned OpenMP threads (`OMP_PROC_BIND=close`), reporting the **median** timing and checking statistical agreement ($z$-score and Pearson $r$) plus `0` lost particles.

@@ -1,382 +1,1209 @@
 {
-  "metadata": {
-    "aethermc_revision": "72dc08b",
-    "machine": "x86_64 / Linux"
+  "hardware": {
+    "cpu": "AMD Ryzen 7 8745H with Radeon 780M Graphics",
+    "os": "Linux 7.0.0-56-generic",
+    "arch": "x86_64",
+    "date_utc": "2027-01-02 07:59 UTC"
   },
-  "sections": {
-    "geometry_verification": {
-      "data": {
-        "benchmark_rays": 200000,
-        "output": "\n================================================================================\n  MODEL: PWR 7x7 Fuel Assembly (60k tris) (models/generated/fission/pwr_assembly.h5m)\n================================================================================\nIPC already exists!\nGeometry: 102 vols (49 convex, 1 small, 52 BVH8), 101 surfs, 35316 unique tris\nCSDF Grid: 64x64x64 (66032/262144 interior = 25.19%), Memory: 11.84 MB\nBuild Time (ms): MOAB OBBTree = 77.38 | Double-Down Embree = 56.07 | AetherMC Full = 95.21 (BVH8=32.93, CSDF=53.48)\nVERIFICATION (50000 rays):\n  AETHER missed=0 | DD missed=0 | dist_mismatch(>1e-8)=0 | surf_mismatch=0 | max_rel_err=6.23e-12\n  CSDF short-circuit errors=0 | find_volume mismatches (10k)=0\n  WATERTIGHTNESS TORTURE: vertex-aimed=0/10000 misses | edge-aimed=0/10000 misses\n\n--- SINGLE-THREAD RAY_FIRE THROUGHPUT ---\n  1. MOAB DAGMC (OBBTree)                        3731.5 ns/ray      0.27 Mray/s  (baseline 1.0x)\n  2. Double-Down (Intel Embree 4.4)               348.1 ns/ray      2.87 Mray/s  (10.72x vs DAGMC)\n  3. AetherMC [BVH8+AVX512 Woop8, inf]            144.9 ns/ray      6.90 Mray/s  (25.75x vs DAGMC, 2.40x vs DD)\n  4. AetherMC [+Convex Fast-Path, inf]            133.7 ns/ray      7.48 Mray/s  (27.91x vs DAGMC, 2.60x vs DD)\n  5. AetherMC [FULL + CSDF + d_coll]              154.4 ns/ray      6.48 Mray/s  (24.17x vs DAGMC, 2.26x vs DD) [CSDF short-circuit=7.3%]\n\n--- SINGLE-THREAD FIND_VOLUME THROUGHPUT ---\n  Double-Down find_volume (Global Embree)         635.7 ns/ray      1.57 Mray/s  (baseline)\n  AetherMC find_volume (CSDF + Global BVH8)       358.9 ns/ray      2.79 Mray/s  (1.77x vs Double-Down)\n\n--- MULTI-THREAD (16 THREADS) RAY_FIRE THROUGHPUT ---\n  Double-Down (Embree 4.4)                         29.36 Mray/s  (baseline)\n  AetherMC [Unbounded, inf]                        56.77 Mray/s  (1.93x vs DD)\n  AetherMC [FULL + CSDF + d_coll]                  67.28 Mray/s  (2.29x vs DD)\n\n================================================================================\n  MODEL: ITER-Style D-Torus Tokamak (102k tris, 100% NON-CONVEX) (models/generated/tokamak/tokamak_blanket.h5m)\n================================================================================\nIPC already exists!\nGeometry: 7 vols (0 convex, 1 small, 6 BVH8), 6 surfs, 102424 unique tris\nCSDF Grid: 64x64x64 (173224/262144 interior = 66.08%), Memory: 30.14 MB\nBuild Time (ms): MOAB OBBTree = 268.07 | Double-Down Embree = 111.05 | AetherMC Full = 187.46 (BVH8=104.04, CSDF=60.24)\nVERIFICATION (50000 rays):\n  AETHER missed=0 | DD missed=0 | dist_mismatch(>1e-8)=0 | surf_mismatch=0 | max_rel_err=1.15e-12\n  CSDF short-circuit errors=0 | find_volume mismatches (10k)=0\n  WATERTIGHTNESS TORTURE: vertex-aimed=0/10000 misses | edge-aimed=0/10000 misses\n\n--- SINGLE-THREAD RAY_FIRE THROUGHPUT ---\n  1. MOAB DAGMC (OBBTree)                        6640.4 ns/ray      0.15 Mray/s  (baseline 1.0x)\n  2. Double-Down (Intel Embree 4.4)               979.2 ns/ray      1.02 Mray/s  (6.78x vs DAGMC)\n  3. AetherMC [BVH8+AVX512 Woop8, inf]            350.0 ns/ray      2.86 Mray/s  (18.97x vs DAGMC, 2.80x vs DD)\n  4. AetherMC [+Convex Fast-Path, inf]            347.9 ns/ray      2.87 Mray/s  (19.09x vs DAGMC, 2.81x vs DD)\n  5. AetherMC [FULL + CSDF + d_coll]              144.1 ns/ray      6.94 Mray/s  (46.08x vs DAGMC, 6.79x vs DD) [CSDF short-circuit=77.0%]\n\n--- SINGLE-THREAD FIND_VOLUME THROUGHPUT ---\n  Double-Down find_volume (Global Embree)        1513.2 ns/ray      0.66 Mray/s  (baseline)\n  AetherMC find_volume (CSDF + Global BVH8)       303.4 ns/ray      3.30 Mray/s  (4.99x vs Double-Down)\n\n--- MULTI-THREAD (16 THREADS) RAY_FIRE THROUGHPUT ---\n  Double-Down (Embree 4.4)                         13.56 Mray/s  (baseline)\n  AetherMC [Unbounded, inf]                        25.43 Mray/s  (1.88x vs DD)\n  AetherMC [FULL + CSDF + d_coll]                  86.42 Mray/s  (6.37x vs DD)\n\n================================================================================\n  MODEL: Pebble-Bed HTGR 216 Spheres (177k tris) (models/generated/fission/pebble_bed.h5m)\n================================================================================\nIPC already exists!\nGeometry: 220 vols (0 convex, 1 small, 219 BVH8), 219 surfs, 176920 unique tris\nCSDF Grid: 64x64x64 (196768/262144 interior = 75.06%), Memory: 49.34 MB\nBuild Time (ms): MOAB OBBTree = 459.09 | Double-Down Embree = 138.50 | AetherMC Full = 296.52 (BVH8=218.58, CSDF=37.03)\nVERIFICATION (50000 rays):\n  AETHER missed=0 | DD missed=0 | dist_mismatch(>1e-8)=0 | surf_mismatch=0 | max_rel_err=2.82e-13\n  CSDF short-circuit errors=0 | find_volume mismatches (10k)=0\n  WATERTIGHTNESS TORTURE: vertex-aimed=0/10000 misses | edge-aimed=0/10000 misses\n\n--- SINGLE-THREAD RAY_FIRE THROUGHPUT ---\n  1. MOAB DAGMC (OBBTree)                        4103.7 ns/ray      0.24 Mray/s  (baseline 1.0x)\n  2. Double-Down (Intel Embree 4.4)               462.7 ns/ray      2.16 Mray/s  (8.87x vs DAGMC)\n  3. AetherMC [BVH8+AVX512 Woop8, inf]            219.4 ns/ray      4.56 Mray/s  (18.71x vs DAGMC, 2.11x vs DD)\n  4. AetherMC [+Convex Fast-Path, inf]            212.7 ns/ray      4.70 Mray/s  (19.30x vs DAGMC, 2.18x vs DD)\n  5. AetherMC [FULL + CSDF + d_coll]              117.8 ns/ray      8.49 Mray/s  (34.84x vs DAGMC, 3.93x vs DD) [CSDF short-circuit=55.6%]\n\n--- SINGLE-THREAD FIND_VOLUME THROUGHPUT ---\n  Double-Down find_volume (Global Embree)         713.0 ns/ray      1.40 Mray/s  (baseline)\n  AetherMC find_volume (CSDF + Global BVH8)       195.5 ns/ray      5.12 Mray/s  (3.65x vs Double-Down)\n\n--- MULTI-THREAD (16 THREADS) RAY_FIRE THROUGHPUT ---\n  Double-Down (Embree 4.4)                         19.80 Mray/s  (baseline)\n  AetherMC [Unbounded, inf]                        33.14 Mray/s  (1.67x vs DD)\n  AetherMC [FULL + CSDF + d_coll]                  52.24 Mray/s  (2.64x vs DD)\n",
-        "threads": 16,
-        "verification_rays": 50000
-      },
-      "updated_at": "2027-01-01T18:48:44+06:00"
-    },
-    "integration": {
-      "data": {
-        "metrics": [
+  "raw_raytracing": {
+    "n_rays": 200000,
+    "repeats": 3,
+    "threads": 16,
+    "models": [
+      {
+        "key": "pwr_assembly",
+        "label": "PWR 7x7 Assembly",
+        "path": "fission/pwr_assembly.h5m",
+        "engines": [
           {
-            "name": "MGXS CI",
-            "output": "STL->AMC k=1.3920 (CSG 1.3920) | Hybrid k=1.2486 | Refl .h5m k=1.5797 | 0 lost"
+            "id": "moab_dagmc",
+            "label": "MOAB DAGMC",
+            "available": true,
+            "build_ms": 65.8076,
+            "rss_mib": 8.137,
+            "find_vol_ns": 56384.6668,
+            "t1_finite_ns": 4021.7127,
+            "t1_inf_ns": 5945.2902,
+            "mt_finite_mrays": 2.3547,
+            "mt_inf_mrays": 1.6333,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 0,
+            "num_surfaces": 0,
+            "num_tris": 0,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 0,
+            "num_inscribed_vols": 0,
+            "csdf_short_circuits": 0,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
           },
           {
-            "name": "AetherMesh CI",
-            "output": "1296 tets | TL err=3.31e-16 | COL err=4.46e-14 | VTK=tally_3.10.vtk"
+            "id": "double_down",
+            "label": "Double-Down (Embree 4)",
+            "available": true,
+            "build_ms": 63.4401,
+            "rss_mib": 21.336,
+            "find_vol_ns": 432.5117,
+            "t1_finite_ns": 177.5556,
+            "t1_inf_ns": 251.3941,
+            "mt_finite_mrays": 52.0868,
+            "mt_inf_mrays": 38.7416,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 0,
+            "num_surfaces": 0,
+            "num_tris": 0,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 0,
+            "num_inscribed_vols": 0,
+            "csdf_short_circuits": 0,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
           },
           {
-            "name": "STL->AMC vs CSG",
-            "output": "k_amc=1.43230+/-0.00350 (266438 p/s) | k_csg=1.43230+/-0.00350 (275060 p/s) | diff=0.00000"
+            "id": "xdg_embree",
+            "label": "XDG 0.14.1 (Embree 4)",
+            "available": true,
+            "build_ms": 57.3979,
+            "rss_mib": 19.035,
+            "find_vol_ns": 2390.6398,
+            "t1_finite_ns": 217.1701,
+            "t1_inf_ns": 321.3264,
+            "mt_finite_mrays": 46.2644,
+            "mt_inf_mrays": 33.0227,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 0,
+            "num_surfaces": 0,
+            "num_tris": 0,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 0,
+            "num_inscribed_vols": 0,
+            "csdf_short_circuits": 0,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
           },
           {
-            "name": "refl/dagmc.h5m",
-            "output": "k_eff=1.39454+/-0.00225 | 240060 p/s"
+            "id": "aethermc_faceted",
+            "label": "AetherMC (Default Faceted)",
+            "available": true,
+            "build_ms": 41.9511,
+            "rss_mib": 34.184,
+            "find_vol_ns": 116.5459,
+            "t1_finite_ns": 120.185,
+            "t1_inf_ns": 134.213,
+            "mt_finite_mrays": 72.6698,
+            "mt_inf_mrays": 84.818,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 103,
+            "num_surfaces": 102,
+            "num_tris": 35328,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 102,
+            "num_inscribed_vols": 49,
+            "csdf_short_circuits": 15544,
+            "csdf_false_positives": 0,
+            "torture_rays": 20000,
+            "torture_misses": 0,
+            "parity_checked": 200000,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
           },
           {
-            "name": "PWR 7x7 .h5m",
-            "output": "k_eff=0.15296+/-0.00094 | 389463 p/s"
-          },
-          {
-            "name": "Tokamak .h5m",
-            "output": "TBR=0.82329+/-0.00221 | 106772 p/s"
+            "id": "aethermc_asd",
+            "label": "AetherMC (Opt-in ASD)",
+            "available": true,
+            "build_ms": 15.429,
+            "rss_mib": 5.57,
+            "find_vol_ns": 103.5568,
+            "t1_finite_ns": 94.8598,
+            "t1_inf_ns": 88.7333,
+            "mt_finite_mrays": 85.8118,
+            "mt_inf_mrays": 130.4791,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 103,
+            "num_surfaces": 102,
+            "num_tris": 35328,
+            "num_analytic_vols": 99,
+            "num_bvh_vols": 3,
+            "num_inscribed_vols": 0,
+            "csdf_short_circuits": 15318,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
           }
-        ],
-        "summary": {
-          "failed": 0,
-          "passed": 8,
-          "skipped": 0
-        },
-        "threads": 16
+        ]
       },
-      "updated_at": "2027-01-01T18:50:46+06:00"
-    },
-    "openmc_transport": {
-      "data": {
-        "cases": [
+      {
+        "key": "tokamak_blanket",
+        "label": "ITER D-Torus Tokamak",
+        "path": "tokamak/tokamak_blanket.h5m",
+        "engines": [
           {
-            "engines": {
-              "AetherMC": {
-                "init_s": 1.4037,
-                "keff": null,
-                "keff_std": null,
-                "lost": 0,
-                "rate_active": 70681.4,
-                "tally_mean": 0.6814742095154863,
-                "tally_std": 0.0024919433794582894,
-                "transport_s": 2.7687
-              },
-              "Double-Down": {
-                "init_s": 1.7353,
-                "keff": null,
-                "keff_std": null,
-                "lost": 0,
-                "rate_active": 39704.9,
-                "tally_mean": 0.6814437608041801,
-                "tally_std": 0.002156605968875069,
-                "transport_s": 5.0122
-              },
-              "MOAB DAGMC": {
-                "init_s": 2.3363,
-                "keff": null,
-                "keff_std": null,
-                "lost": 0,
-                "rate_active": 4091.8,
-                "tally_mean": 0.6814437608041797,
-                "tally_std": 0.002156605968875069,
-                "transport_s": 48.841
-              }
-            },
-            "name": "1_Tokamak_DT_Fusion_102kTris"
+            "id": "moab_dagmc",
+            "label": "MOAB DAGMC",
+            "available": true,
+            "build_ms": 232.4317,
+            "rss_mib": 16.723,
+            "find_vol_ns": 111720.468,
+            "t1_finite_ns": 2474.3448,
+            "t1_inf_ns": 6810.9784,
+            "mt_finite_mrays": 1.2296,
+            "mt_inf_mrays": 0.5217,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 0,
+            "num_surfaces": 0,
+            "num_tris": 0,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 0,
+            "num_inscribed_vols": 0,
+            "csdf_short_circuits": 0,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
           },
           {
-            "engines": {
-              "AetherMC": {
-                "init_s": 0.52304,
-                "keff": 0.47841,
-                "keff_std": 0.00123,
-                "lost": 0,
-                "rate_active": 257537.0,
-                "tally_mean": null,
-                "tally_std": null,
-                "transport_s": 1.4391
-              },
-              "Double-Down": {
-                "init_s": 0.68369,
-                "keff": 0.47628,
-                "keff_std": 0.00158,
-                "lost": 0,
-                "rate_active": 114274.0,
-                "tally_mean": null,
-                "tally_std": null,
-                "transport_s": 3.3089
-              },
-              "MOAB DAGMC": {
-                "init_s": 1.0577,
-                "keff": 0.47628,
-                "keff_std": 0.00158,
-                "lost": 0,
-                "rate_active": 16576.6,
-                "tally_mean": null,
-                "tally_std": null,
-                "transport_s": 22.697
-              }
-            },
-            "name": "2_PebbleBed_HTGR_177kTris"
+            "id": "double_down",
+            "label": "Double-Down (Embree 4)",
+            "available": true,
+            "build_ms": 177.1389,
+            "rss_mib": 56.164,
+            "find_vol_ns": 1421.181,
+            "t1_finite_ns": 286.1466,
+            "t1_inf_ns": 886.4305,
+            "mt_finite_mrays": 41.2056,
+            "mt_inf_mrays": 17.3176,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 0,
+            "num_surfaces": 0,
+            "num_tris": 0,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 0,
+            "num_inscribed_vols": 0,
+            "csdf_short_circuits": 0,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
           },
           {
-            "engines": {
-              "AetherMC": {
-                "init_s": 1.7308,
-                "keff": 0.15261,
-                "keff_std": 0.00086,
-                "lost": 0,
-                "rate_active": 436162.0,
-                "tally_mean": null,
-                "tally_std": null,
-                "transport_s": 0.83197
-              },
-              "Double-Down": {
-                "init_s": 1.9159,
-                "keff": 0.15426,
-                "keff_std": 0.00066,
-                "lost": 0,
-                "rate_active": 223864.0,
-                "tally_mean": null,
-                "tally_std": null,
-                "transport_s": 1.6444
-              },
-              "MOAB DAGMC": {
-                "init_s": 1.6654,
-                "keff": 0.15426,
-                "keff_std": 0.00066,
-                "lost": 0,
-                "rate_active": 49680.9,
-                "tally_mean": null,
-                "tally_std": null,
-                "transport_s": 7.5414
-              }
-            },
-            "name": "3_PWR_7x7_Assembly_35kTris"
+            "id": "xdg_embree",
+            "label": "XDG 0.14.1 (Embree 4)",
+            "available": true,
+            "build_ms": 176.1332,
+            "rss_mib": 44.281,
+            "find_vol_ns": 3862.8987,
+            "t1_finite_ns": 293.6266,
+            "t1_inf_ns": 823.8535,
+            "mt_finite_mrays": 41.015,
+            "mt_inf_mrays": 13.5561,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 0,
+            "num_surfaces": 0,
+            "num_tris": 0,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 0,
+            "num_inscribed_vols": 0,
+            "csdf_short_circuits": 0,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
+          },
+          {
+            "id": "aethermc_faceted",
+            "label": "AetherMC (Default Faceted)",
+            "available": true,
+            "build_ms": 145.4307,
+            "rss_mib": 46.582,
+            "find_vol_ns": 550.6486,
+            "t1_finite_ns": 163.7829,
+            "t1_inf_ns": 371.128,
+            "mt_finite_mrays": 76.1522,
+            "mt_inf_mrays": 33.3166,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 7,
+            "num_surfaces": 6,
+            "num_tris": 102424,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 6,
+            "num_inscribed_vols": 1,
+            "csdf_short_circuits": 76072,
+            "csdf_false_positives": 0,
+            "torture_rays": 20000,
+            "torture_misses": 0,
+            "parity_checked": 200000,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
+          },
+          {
+            "id": "aethermc_asd",
+            "label": "AetherMC (Opt-in ASD)",
+            "available": true,
+            "build_ms": 257.4933,
+            "rss_mib": 8.449,
+            "find_vol_ns": 237.8173,
+            "t1_finite_ns": 80.3806,
+            "t1_inf_ns": 134.9432,
+            "mt_finite_mrays": 97.8215,
+            "mt_inf_mrays": 86.031,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 7,
+            "num_surfaces": 6,
+            "num_tris": 102424,
+            "num_analytic_vols": 5,
+            "num_bvh_vols": 1,
+            "num_inscribed_vols": 0,
+            "csdf_short_circuits": 76094,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
           }
-        ],
-        "cross_sections": "cross_sections.xml",
-        "threads": 16
+        ]
       },
-      "updated_at": "2027-01-01T18:50:35+06:00"
-    },
-    "raw_ray_tracing": {
-      "data": {
-        "models": [
+      {
+        "key": "pebble_bed",
+        "label": "Pebble-Bed HTGR",
+        "path": "fission/pebble_bed.h5m",
+        "engines": [
           {
-            "mfp_cm": 1.5,
-            "modes": {
-              "asd": {
-                "build_ms": 62.8,
-                "memory_mib": 3.2,
-                "misses": 0,
-                "multi_finite_mrays": 40.7,
-                "multi_infinite_mrays": 40.7,
-                "single_finite_ns": 98.5,
-                "single_infinite_ns": 108.6
-              },
-              "faceted": {
-                "build_ms": 85.9,
-                "memory_mib": 11.8,
-                "misses": 0,
-                "multi_finite_mrays": 22.4,
-                "multi_infinite_mrays": 17.1,
-                "single_finite_ns": 252.4,
-                "single_infinite_ns": 279.7
-              },
-              "xdg": {
-                "build_ms": 68.6,
-                "multi_finite_mrays": 21.5,
-                "multi_infinite_mrays": 19.7,
-                "single_finite_ns": 231.3,
-                "single_infinite_ns": 357.4
-              }
-            },
-            "name": "PWR 7x7",
-            "rays": 250000
+            "id": "moab_dagmc",
+            "label": "MOAB DAGMC",
+            "available": true,
+            "build_ms": 350.1661,
+            "rss_mib": 24.41,
+            "find_vol_ns": 241336.7178,
+            "t1_finite_ns": 2739.5414,
+            "t1_inf_ns": 5327.3451,
+            "mt_finite_mrays": 1.155,
+            "mt_inf_mrays": 0.7136,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 0,
+            "num_surfaces": 0,
+            "num_tris": 0,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 0,
+            "num_inscribed_vols": 0,
+            "csdf_short_circuits": 0,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
           },
           {
-            "mfp_cm": 12.0,
-            "modes": {
-              "asd": {
-                "build_ms": 288.6,
-                "memory_mib": 5.2,
-                "misses": 4,
-                "multi_finite_mrays": 71.0,
-                "multi_infinite_mrays": 37.8,
-                "single_finite_ns": 72.4,
-                "single_infinite_ns": 147.4
-              },
-              "faceted": {
-                "build_ms": 176.4,
-                "memory_mib": 30.1,
-                "misses": 0,
-                "multi_finite_mrays": 99.7,
-                "multi_infinite_mrays": 24.1,
-                "single_finite_ns": 91.0,
-                "single_infinite_ns": 332.6
-              },
-              "xdg": {
-                "build_ms": 141.0,
-                "multi_finite_mrays": 64.7,
-                "multi_infinite_mrays": 13.9,
-                "single_finite_ns": 207.8,
-                "single_infinite_ns": 776.8
-              }
-            },
-            "name": "Tokamak blanket",
-            "rays": 250000
+            "id": "double_down",
+            "label": "Double-Down (Embree 4)",
+            "available": true,
+            "build_ms": 289.6764,
+            "rss_mib": 94.766,
+            "find_vol_ns": 905.5105,
+            "t1_finite_ns": 298.6311,
+            "t1_inf_ns": 577.1967,
+            "mt_finite_mrays": 39.663,
+            "mt_inf_mrays": 22.7112,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 0,
+            "num_surfaces": 0,
+            "num_tris": 0,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 0,
+            "num_inscribed_vols": 0,
+            "csdf_short_circuits": 0,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
           },
           {
-            "mfp_cm": 8.0,
-            "modes": {
-              "asd": {
-                "build_ms": 318.3,
-                "memory_mib": 48.9,
-                "misses": 0,
-                "multi_finite_mrays": 66.9,
-                "multi_infinite_mrays": 50.2,
-                "single_finite_ns": 143.7,
-                "single_infinite_ns": 209.4
-              },
-              "faceted": {
-                "build_ms": 272.5,
-                "memory_mib": 49.3,
-                "misses": 0,
-                "multi_finite_mrays": 29.5,
-                "multi_infinite_mrays": 25.2,
-                "single_finite_ns": 156.1,
-                "single_infinite_ns": 293.5
-              },
-              "xdg": {
-                "build_ms": 180.9,
-                "multi_finite_mrays": 31.7,
-                "multi_infinite_mrays": 14.3,
-                "single_finite_ns": 238.6,
-                "single_infinite_ns": 489.5
-              }
-            },
-            "name": "Pebble-bed HTGR",
-            "rays": 250000
+            "id": "xdg_embree",
+            "label": "XDG 0.14.1 (Embree 4)",
+            "available": true,
+            "build_ms": 266.1702,
+            "rss_mib": 83.922,
+            "find_vol_ns": 4446.6968,
+            "t1_finite_ns": 316.4882,
+            "t1_inf_ns": 620.2009,
+            "mt_finite_mrays": 39.7847,
+            "mt_inf_mrays": 18.895,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 0,
+            "num_surfaces": 0,
+            "num_tris": 0,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 0,
+            "num_inscribed_vols": 0,
+            "csdf_short_circuits": 0,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
+          },
+          {
+            "id": "aethermc_faceted",
+            "label": "AetherMC (Default Faceted)",
+            "available": true,
+            "build_ms": 192.4717,
+            "rss_mib": 114.621,
+            "find_vol_ns": 95.0319,
+            "t1_finite_ns": 152.6459,
+            "t1_inf_ns": 221.0585,
+            "mt_finite_mrays": 64.6636,
+            "mt_inf_mrays": 54.905,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 221,
+            "num_surfaces": 220,
+            "num_tris": 176304,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 220,
+            "num_inscribed_vols": 217,
+            "csdf_short_circuits": 26147,
+            "csdf_false_positives": 0,
+            "torture_rays": 20000,
+            "torture_misses": 0,
+            "parity_checked": 200000,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
+          },
+          {
+            "id": "aethermc_asd",
+            "label": "AetherMC (Opt-in ASD)",
+            "available": true,
+            "build_ms": 201.2269,
+            "rss_mib": 115.039,
+            "find_vol_ns": 107.2137,
+            "t1_finite_ns": 157.8107,
+            "t1_inf_ns": 227.4165,
+            "mt_finite_mrays": 64.0977,
+            "mt_inf_mrays": 54.4436,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 221,
+            "num_surfaces": 220,
+            "num_tris": 176304,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 220,
+            "num_inscribed_vols": 217,
+            "csdf_short_circuits": 26147,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
           }
-        ],
-        "requested_rays": 250000,
-        "threads": 16
+        ]
       },
-      "updated_at": "2027-01-01T18:48:37+06:00"
-    },
-    "tetmesh": {
-      "data": {
-        "batches": 15,
-        "cases": [
+      {
+        "key": "stellarator_blanket",
+        "label": "Twisted W7-X Stellarator",
+        "path": "tokamak/stellarator_blanket.h5m",
+        "engines": [
           {
-            "engines": {
-              "aethermc": {
-                "conservation_error": 8.855028636527735e-16,
-                "init_s": 0.43085,
-                "pearson_r": 1.0,
-                "rate": 225700.0
-              },
-              "moab": {
-                "conservation_error": 4.206138602350658e-15,
-                "init_s": 0.73489,
-                "pearson_r": 1.0,
-                "rate": 23932.9
-              },
-              "xdg": {
-                "conservation_error": 5.0916414660034245e-15,
-                "init_s": 0.55485,
-                "pearson_r": 0.9999999999999999,
-                "rate": 150136.0
-              }
-            },
-            "estimator": "tracklength",
-            "num_tets": 6000
+            "id": "moab_dagmc",
+            "label": "MOAB DAGMC",
+            "available": true,
+            "build_ms": 230.9618,
+            "rss_mib": 16.402,
+            "find_vol_ns": 107276.3832,
+            "t1_finite_ns": 4279.9754,
+            "t1_inf_ns": 7678.1152,
+            "mt_finite_mrays": 0.7502,
+            "mt_inf_mrays": 0.4693,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 0,
+            "num_surfaces": 0,
+            "num_tris": 0,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 0,
+            "num_inscribed_vols": 0,
+            "csdf_short_circuits": 0,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
           },
           {
-            "engines": {
-              "aethermc": {
-                "conservation_error": 6.641271477395761e-15,
-                "init_s": 0.49141,
-                "pearson_r": 1.0,
-                "rate": 252164.0
-              },
-              "moab": {
-                "conservation_error": 3.5420114546110836e-15,
-                "init_s": 1.6535,
-                "pearson_r": 0.9999999999999999,
-                "rate": 8818.05
-              },
-              "xdg": {
-                "conservation_error": 6.419895761482572e-15,
-                "init_s": 0.62933,
-                "pearson_r": 0.9999999999999999,
-                "rate": 127744.0
-              }
-            },
-            "estimator": "tracklength",
-            "num_tets": 24576
+            "id": "double_down",
+            "label": "Double-Down (Embree 4)",
+            "available": true,
+            "build_ms": 145.6943,
+            "rss_mib": 50.648,
+            "find_vol_ns": 2455.5379,
+            "t1_finite_ns": 1083.5944,
+            "t1_inf_ns": 1689.2628,
+            "mt_finite_mrays": 12.4999,
+            "mt_inf_mrays": 9.1053,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 0,
+            "num_surfaces": 0,
+            "num_tris": 0,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 0,
+            "num_inscribed_vols": 0,
+            "csdf_short_circuits": 0,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
           },
           {
-            "engines": {
-              "aethermc": {
-                "conservation_error": 5.0916414660034245e-15,
-                "init_s": 0.53859,
-                "pearson_r": 1.0,
-                "rate": 201380.0
-              },
-              "moab": {
-                "conservation_error": 5.313017181916616e-15,
-                "init_s": 4.6802,
-                "pearson_r": 1.0,
-                "rate": 6067.1
-              },
-              "xdg": {
-                "conservation_error": 3.984762886437467e-15,
-                "init_s": 0.82561,
-                "pearson_r": 1.0,
-                "rate": 102501.0
-              }
-            },
-            "estimator": "tracklength",
-            "num_tets": 82944
+            "id": "xdg_embree",
+            "label": "XDG 0.14.1 (Embree 4)",
+            "available": true,
+            "build_ms": 168.5,
+            "rss_mib": 41.441,
+            "find_vol_ns": 6137.325,
+            "t1_finite_ns": 1178.7748,
+            "t1_inf_ns": 1964.3971,
+            "mt_finite_mrays": 9.3958,
+            "mt_inf_mrays": 4.7731,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 0,
+            "num_surfaces": 0,
+            "num_tris": 0,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 0,
+            "num_inscribed_vols": 0,
+            "csdf_short_circuits": 0,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
           },
           {
-            "engines": {
-              "aethermc": {
-                "conservation_error": 4.418731829154164e-15,
-                "init_s": 0.46276,
-                "pearson_r": 1.0,
-                "rate": 242441.0
-              },
-              "moab": {
-                "conservation_error": 2.872175688950202e-15,
-                "init_s": 4.7725,
-                "pearson_r": 0.9999999999999999,
-                "rate": 83628.7
-              },
-              "xdg": {
-                "conservation_error": 3.5349854633233277e-15,
-                "init_s": 0.81851,
-                "pearson_r": 0.9999999999999999,
-                "rate": 195990.0
-              }
-            },
-            "estimator": "collision",
-            "num_tets": 82944
+            "id": "aethermc_faceted",
+            "label": "AetherMC (Default Faceted)",
+            "available": true,
+            "build_ms": 139.8432,
+            "rss_mib": 38.324,
+            "find_vol_ns": 830.5203,
+            "t1_finite_ns": 335.4494,
+            "t1_inf_ns": 491.592,
+            "mt_finite_mrays": 28.7308,
+            "mt_inf_mrays": 20.4453,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 7,
+            "num_surfaces": 6,
+            "num_tris": 96024,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 6,
+            "num_inscribed_vols": 1,
+            "csdf_short_circuits": 16898,
+            "csdf_false_positives": 0,
+            "torture_rays": 20000,
+            "torture_misses": 0,
+            "parity_checked": 200000,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
+          },
+          {
+            "id": "aethermc_asd",
+            "label": "AetherMC (Opt-in ASD)",
+            "available": true,
+            "build_ms": 153.8807,
+            "rss_mib": 38.324,
+            "find_vol_ns": 894.8722,
+            "t1_finite_ns": 323.3983,
+            "t1_inf_ns": 496.9171,
+            "mt_finite_mrays": 43.0815,
+            "mt_inf_mrays": 19.1593,
+            "valid_rays": 200000,
+            "misses": 0,
+            "num_volumes": 7,
+            "num_surfaces": 6,
+            "num_tris": 96024,
+            "num_analytic_vols": 0,
+            "num_bvh_vols": 6,
+            "num_inscribed_vols": 1,
+            "csdf_short_circuits": 16898,
+            "csdf_false_positives": 0,
+            "torture_rays": 0,
+            "torture_misses": 0,
+            "parity_checked": 0,
+            "parity_mismatches": 0,
+            "parity_max_diff": 0.0
           }
-        ],
-        "inactive_batches": 5,
-        "particles_per_batch": 25000,
-        "seed": 12345,
-        "threads": 16
-      },
-      "updated_at": "2027-01-01T18:52:44+06:00"
-    }
+        ]
+      }
+    ]
   },
-  "updated_at": "2027-01-01T18:52:44+06:00"
+  "openmc_transport": {
+    "threads": 16,
+    "repeats": 3,
+    "models": [
+      {
+        "key": "pwr_assembly",
+        "label": "PWR 7x7 Assembly",
+        "observable": "k_eff",
+        "engines": [
+          {
+            "id": "moab_dagmc",
+            "label": "MOAB DAGMC",
+            "active_rate_ps": 16934.4,
+            "transport_time_s": 5.8976,
+            "sim_time_s": 5.9119,
+            "rss_mib": 401.82,
+            "observable": "k_eff",
+            "mean": 0.491158,
+            "std": 0.003345,
+            "z_score": 0.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "double_down",
+            "label": "Double-Down (Embree 4)",
+            "active_rate_ps": 125383.0,
+            "transport_time_s": 0.747,
+            "sim_time_s": 0.7568,
+            "rss_mib": 416.89,
+            "observable": "k_eff",
+            "mean": 0.491158,
+            "std": 0.003345,
+            "z_score": 0.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "aethermc_faceted",
+            "label": "AetherMC (Default Faceted)",
+            "active_rate_ps": 205027.0,
+            "transport_time_s": 0.4558,
+            "sim_time_s": 0.4668,
+            "rss_mib": 413.95,
+            "observable": "k_eff",
+            "mean": 0.491158,
+            "std": 0.003345,
+            "z_score": 0.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "aethermc_asd",
+            "label": "AetherMC (Opt-in ASD)",
+            "active_rate_ps": 248695.0,
+            "transport_time_s": 0.4186,
+            "sim_time_s": 0.4296,
+            "rss_mib": 398.28,
+            "observable": "k_eff",
+            "mean": 0.480889,
+            "std": 0.002504,
+            "z_score": 2.458,
+            "lost_particles": 0
+          },
+          {
+            "id": "native_csg",
+            "label": "Native OpenMC CSG",
+            "active_rate_ps": 76239.8,
+            "transport_time_s": 1.3022,
+            "sim_time_s": 1.3148,
+            "rss_mib": 394.5,
+            "observable": "k_eff",
+            "mean": 0.480889,
+            "std": 0.002504,
+            "z_score": 2.458,
+            "lost_particles": 0
+          }
+        ]
+      },
+      {
+        "key": "tokamak_blanket",
+        "label": "ITER D-Torus Tokamak",
+        "observable": "TBR",
+        "engines": [
+          {
+            "id": "moab_dagmc",
+            "label": "MOAB DAGMC",
+            "active_rate_ps": 3408.63,
+            "transport_time_s": 14.666,
+            "sim_time_s": 14.669,
+            "rss_mib": 335.98,
+            "observable": "TBR",
+            "mean": 0.483429,
+            "std": 0.003621,
+            "z_score": 0.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "double_down",
+            "label": "Double-Down (Embree 4)",
+            "active_rate_ps": 38479.8,
+            "transport_time_s": 1.2973,
+            "sim_time_s": 1.2994,
+            "rss_mib": 377.4,
+            "observable": "TBR",
+            "mean": 0.483429,
+            "std": 0.003621,
+            "z_score": 0.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "aethermc_faceted",
+            "label": "AetherMC (Default Faceted)",
+            "active_rate_ps": 64916.6,
+            "transport_time_s": 0.7675,
+            "sim_time_s": 0.7702,
+            "rss_mib": 392.45,
+            "observable": "TBR",
+            "mean": 0.483429,
+            "std": 0.003621,
+            "z_score": 0.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "aethermc_asd",
+            "label": "AetherMC (Opt-in ASD)",
+            "active_rate_ps": 78940.4,
+            "transport_time_s": 0.6313,
+            "sim_time_s": 0.6334,
+            "rss_mib": 329.58,
+            "observable": "TBR",
+            "mean": 0.480467,
+            "std": 0.002778,
+            "z_score": 0.649,
+            "lost_particles": 0
+          }
+        ]
+      },
+      {
+        "key": "pebble_bed",
+        "label": "Pebble-Bed HTGR",
+        "observable": "k_eff",
+        "engines": [
+          {
+            "id": "moab_dagmc",
+            "label": "MOAB DAGMC",
+            "active_rate_ps": 45113.8,
+            "transport_time_s": 2.1566,
+            "sim_time_s": 2.1678,
+            "rss_mib": 251.04,
+            "observable": "k_eff",
+            "mean": 0.149878,
+            "std": 0.000829,
+            "z_score": 0.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "double_down",
+            "label": "Double-Down (Embree 4)",
+            "active_rate_ps": 297952.0,
+            "transport_time_s": 0.317,
+            "sim_time_s": 0.3281,
+            "rss_mib": 323.01,
+            "observable": "k_eff",
+            "mean": 0.149878,
+            "std": 0.000829,
+            "z_score": 0.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "aethermc_faceted",
+            "label": "AetherMC (Default Faceted)",
+            "active_rate_ps": 419930.0,
+            "transport_time_s": 0.2145,
+            "sim_time_s": 0.2283,
+            "rss_mib": 291.47,
+            "observable": "k_eff",
+            "mean": 0.149878,
+            "std": 0.000829,
+            "z_score": 0.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "aethermc_asd",
+            "label": "AetherMC (Opt-in ASD)",
+            "active_rate_ps": 839345.0,
+            "transport_time_s": 0.1085,
+            "sim_time_s": 0.1173,
+            "rss_mib": 291.29,
+            "observable": "k_eff",
+            "mean": 0.149878,
+            "std": 0.000829,
+            "z_score": 0.0,
+            "lost_particles": 0
+          }
+        ]
+      },
+      {
+        "key": "stellarator_blanket",
+        "label": "Twisted W7-X Stellarator",
+        "observable": "TBR",
+        "engines": [
+          {
+            "id": "moab_dagmc",
+            "label": "MOAB DAGMC",
+            "active_rate_ps": 2930.93,
+            "transport_time_s": 17.057,
+            "sim_time_s": 17.059,
+            "rss_mib": 335.69,
+            "observable": "TBR",
+            "mean": 0.272878,
+            "std": 0.001158,
+            "z_score": 0.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "double_down",
+            "label": "Double-Down (Embree 4)",
+            "active_rate_ps": 37723.4,
+            "transport_time_s": 1.3233,
+            "sim_time_s": 1.3254,
+            "rss_mib": 372.07,
+            "observable": "TBR",
+            "mean": 0.272878,
+            "std": 0.001158,
+            "z_score": 0.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "aethermc_faceted",
+            "label": "AetherMC (Default Faceted)",
+            "active_rate_ps": 78410.1,
+            "transport_time_s": 0.6356,
+            "sim_time_s": 0.6377,
+            "rss_mib": 390.21,
+            "observable": "TBR",
+            "mean": 0.272878,
+            "std": 0.001158,
+            "z_score": 0.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "aethermc_asd",
+            "label": "AetherMC (Opt-in ASD)",
+            "active_rate_ps": 77458.1,
+            "transport_time_s": 0.6434,
+            "sim_time_s": 0.6455,
+            "rss_mib": 381.74,
+            "observable": "TBR",
+            "mean": 0.272878,
+            "std": 0.001158,
+            "z_score": 0.0,
+            "lost_particles": 0
+          }
+        ]
+      },
+      {
+        "key": "refl_cad",
+        "label": "OpenMC Reflective CAD",
+        "observable": "k_eff",
+        "engines": [
+          {
+            "id": "moab_dagmc",
+            "label": "MOAB DAGMC",
+            "active_rate_ps": 43062.8,
+            "transport_time_s": 2.2774,
+            "sim_time_s": 2.2891,
+            "rss_mib": 156.43,
+            "observable": "k_eff",
+            "mean": 1.388628,
+            "std": 0.00419,
+            "z_score": 0.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "double_down",
+            "label": "Double-Down (Embree 4)",
+            "active_rate_ps": 213871.0,
+            "transport_time_s": 0.4572,
+            "sim_time_s": 0.4665,
+            "rss_mib": 164.49,
+            "observable": "k_eff",
+            "mean": 1.388628,
+            "std": 0.00419,
+            "z_score": 0.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "aethermc_faceted",
+            "label": "AetherMC (Default Faceted)",
+            "active_rate_ps": 415890.0,
+            "transport_time_s": 0.2307,
+            "sim_time_s": 0.2401,
+            "rss_mib": 163.47,
+            "observable": "k_eff",
+            "mean": 1.388628,
+            "std": 0.00419,
+            "z_score": 0.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "aethermc_asd",
+            "label": "AetherMC (Opt-in ASD)",
+            "active_rate_ps": 360965.0,
+            "transport_time_s": 0.2568,
+            "sim_time_s": 0.2663,
+            "rss_mib": 167.32,
+            "observable": "k_eff",
+            "mean": 1.388628,
+            "std": 0.00419,
+            "z_score": 0.0,
+            "lost_particles": 0
+          }
+        ]
+      }
+    ],
+    "nuclear_data": "endfb-viii.0-hdf5"
+  },
+  "tetmesh": {
+    "threads": 16,
+    "repeats": 3,
+    "cases": [
+      {
+        "key": "box_6k",
+        "label": "Box 6,000 tets (10^3 x 6)",
+        "geometry_kind": "box",
+        "estimator": "tracklength",
+        "num_tets": 6000,
+        "engines": [
+          {
+            "id": "moab",
+            "label": "MOAB UnstructuredMesh",
+            "rate_ps": 4363.61,
+            "init_s": 0.2365,
+            "transport_s": 11.453,
+            "pearson_r": 1.0,
+            "conservation_rel_err": 0.0,
+            "total_flux": 22.473879599961315,
+            "active_tet_pct": 100.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "xdg",
+            "label": "XDG 0.14.1 XDGMesh (Embree 4)",
+            "rate_ps": 44046.8,
+            "init_s": 0.0309,
+            "transport_s": 1.1289,
+            "pearson_r": 1.0,
+            "conservation_rel_err": 0.0,
+            "total_flux": 22.473879599961315,
+            "active_tet_pct": 100.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "aethermc",
+            "label": "AetherMesh (Zero-MOAB)",
+            "rate_ps": 122932.0,
+            "init_s": 0.0095,
+            "transport_s": 0.3971,
+            "pearson_r": 1.0,
+            "conservation_rel_err": 0.0,
+            "total_flux": 22.473879599961315,
+            "active_tet_pct": 100.0,
+            "lost_particles": 0
+          }
+        ]
+      },
+      {
+        "key": "box_24k",
+        "label": "Box 24,576 tets (16^3 x 6)",
+        "geometry_kind": "box",
+        "estimator": "tracklength",
+        "num_tets": 24576,
+        "engines": [
+          {
+            "id": "moab",
+            "label": "MOAB UnstructuredMesh",
+            "rate_ps": 2720.52,
+            "init_s": 1.1548,
+            "transport_s": 18.369,
+            "pearson_r": 1.0,
+            "conservation_rel_err": 0.0,
+            "total_flux": 22.473879599961315,
+            "active_tet_pct": 100.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "xdg",
+            "label": "XDG 0.14.1 XDGMesh (Embree 4)",
+            "rate_ps": 31459.5,
+            "init_s": 0.0988,
+            "transport_s": 1.5742,
+            "pearson_r": 1.0,
+            "conservation_rel_err": 0.0,
+            "total_flux": 22.473879599961315,
+            "active_tet_pct": 100.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "aethermc",
+            "label": "AetherMesh (Zero-MOAB)",
+            "rate_ps": 103749.0,
+            "init_s": 0.02,
+            "transport_s": 0.4545,
+            "pearson_r": 1.0,
+            "conservation_rel_err": 0.0,
+            "total_flux": 22.473879599961315,
+            "active_tet_pct": 100.0,
+            "lost_particles": 0
+          }
+        ]
+      },
+      {
+        "key": "box_83k_tl",
+        "label": "Box 82,944 tets (24^3 x 6)",
+        "geometry_kind": "box",
+        "estimator": "tracklength",
+        "num_tets": 82944,
+        "engines": [
+          {
+            "id": "moab",
+            "label": "MOAB UnstructuredMesh",
+            "rate_ps": 1949.63,
+            "init_s": 4.0789,
+            "transport_s": 25.619,
+            "pearson_r": 1.0,
+            "conservation_rel_err": 0.0,
+            "total_flux": 22.473879599961315,
+            "active_tet_pct": 100.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "xdg",
+            "label": "XDG 0.14.1 XDGMesh (Embree 4)",
+            "rate_ps": 17173.2,
+            "init_s": 0.3284,
+            "transport_s": 2.8775,
+            "pearson_r": 1.0,
+            "conservation_rel_err": 0.0,
+            "total_flux": 22.473879599961315,
+            "active_tet_pct": 100.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "aethermc",
+            "label": "AetherMesh (Zero-MOAB)",
+            "rate_ps": 67839.0,
+            "init_s": 0.0602,
+            "transport_s": 0.6544,
+            "pearson_r": 1.0,
+            "conservation_rel_err": 0.0,
+            "total_flux": 22.473879599961315,
+            "active_tet_pct": 100.0,
+            "lost_particles": 0
+          }
+        ]
+      },
+      {
+        "key": "box_83k_col",
+        "label": "Box 82,944 tets (24^3 x 6)",
+        "geometry_kind": "box",
+        "estimator": "collision",
+        "num_tets": 82944,
+        "engines": [
+          {
+            "id": "moab",
+            "label": "MOAB UnstructuredMesh",
+            "rate_ps": 36738.4,
+            "init_s": 4.1156,
+            "transport_s": 1.3367,
+            "pearson_r": 1.0,
+            "conservation_rel_err": 0.0,
+            "total_flux": 22.477518897763378,
+            "active_tet_pct": 92.02,
+            "lost_particles": 0
+          },
+          {
+            "id": "xdg",
+            "label": "XDG 0.14.1 XDGMesh (Embree 4)",
+            "rate_ps": 96441.2,
+            "init_s": 0.3338,
+            "transport_s": 0.4858,
+            "pearson_r": 1.0,
+            "conservation_rel_err": 0.0,
+            "total_flux": 22.477518897763378,
+            "active_tet_pct": 92.02,
+            "lost_particles": 0
+          },
+          {
+            "id": "aethermc",
+            "label": "AetherMesh (Zero-MOAB)",
+            "rate_ps": 99694.4,
+            "init_s": 0.0635,
+            "transport_s": 0.4167,
+            "pearson_r": 1.0,
+            "conservation_rel_err": 0.0,
+            "total_flux": 22.477518897763378,
+            "active_tet_pct": 92.02,
+            "lost_particles": 0
+          }
+        ]
+      },
+      {
+        "key": "annulus_cavity_9k",
+        "label": "Hollow Annulus 9,216 tets",
+        "geometry_kind": "annulus",
+        "estimator": "tracklength",
+        "num_tets": 9216,
+        "engines": [
+          {
+            "id": "moab",
+            "label": "MOAB UnstructuredMesh",
+            "rate_ps": 13458.3,
+            "init_s": 0.5368,
+            "transport_s": 3.7093,
+            "pearson_r": 1.0,
+            "conservation_rel_err": 0.0,
+            "total_flux": 9.590778421194237,
+            "active_tet_pct": 100.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "xdg",
+            "label": "XDG 0.14.1 XDGMesh (Embree 4)",
+            "rate_ps": 64123.1,
+            "init_s": 0.0428,
+            "transport_s": 0.7734,
+            "pearson_r": 1.0,
+            "conservation_rel_err": 5.437514827657187e-10,
+            "total_flux": 9.590778415979237,
+            "active_tet_pct": 100.0,
+            "lost_particles": 0
+          },
+          {
+            "id": "aethermc",
+            "label": "AetherMesh (Zero-MOAB)",
+            "rate_ps": 188205.0,
+            "init_s": 0.0116,
+            "transport_s": 0.2536,
+            "pearson_r": 1.0,
+            "conservation_rel_err": 5.390755427326974e-10,
+            "total_flux": 9.590778416024083,
+            "active_tet_pct": 100.0,
+            "lost_particles": 0
+          }
+        ]
+      }
+    ]
+  },
+  "verification": {
+    "stl_amc_sphere": {
+      "native_csg": {
+        "keff": 1.11413,
+        "std": 0.00184
+      },
+      "amc_faceted": {
+        "keff": 1.108844,
+        "std": 0.002348,
+        "diff_pcm": -528.6
+      },
+      "amc_asd": {
+        "keff": 1.11413,
+        "std": 0.00184,
+        "diff_pcm": 0.0
+      }
+    },
+    "polygon_safety": [
+      {
+        "key": "hex_prism",
+        "label": "Hexagonal Prism (r=10, h=400)",
+        "enable_asd": false,
+        "has_analytic": false,
+        "exact_vol_cm3": 103923.048,
+        "measured_vol_cm3": 103923.048,
+        "rel_vol_err": 5.601034782881477e-16,
+        "apothem_rel_err": 0.0,
+        "passed": true
+      },
+      {
+        "key": "hex_prism",
+        "label": "Hexagonal Prism (r=10, h=400)",
+        "enable_asd": true,
+        "has_analytic": false,
+        "exact_vol_cm3": 103923.048,
+        "measured_vol_cm3": 103923.048,
+        "rel_vol_err": 5.601034782881477e-16,
+        "apothem_rel_err": 0.0,
+        "passed": true
+      },
+      {
+        "key": "oct_prism",
+        "label": "Octagonal Prism (r=10, h=60)",
+        "enable_asd": false,
+        "has_analytic": false,
+        "exact_vol_cm3": 16970.563,
+        "measured_vol_cm3": 16970.563,
+        "rel_vol_err": 2.1436995702562476e-16,
+        "apothem_rel_err": 0.0,
+        "passed": true
+      },
+      {
+        "key": "oct_prism",
+        "label": "Octagonal Prism (r=10, h=60)",
+        "enable_asd": true,
+        "has_analytic": false,
+        "exact_vol_cm3": 16970.563,
+        "measured_vol_cm3": 16970.563,
+        "rel_vol_err": 2.1436995702562476e-16,
+        "apothem_rel_err": 0.0,
+        "passed": true
+      }
+    ],
+    "cpp_unit_tests": [
+      {
+        "name": "test_aethermc_core",
+        "available": true,
+        "returncode": 0,
+        "passed": true,
+        "num_checks_passed": 1
+      },
+      {
+        "name": "test_aethermc_tetmesh",
+        "available": true,
+        "returncode": 0,
+        "passed": true,
+        "num_checks_passed": 6
+      }
+    ]
+  }
 }

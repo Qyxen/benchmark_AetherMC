@@ -1,20 +1,20 @@
-# AetherMC Benchmark Documentation
+# AetherMC Benchmarks & Verification
 
-This documentation describes the benchmark suite organization, reproduction
-process, and results actually measured in this checkout.
+Reproducible benchmark suite comparing **AetherMC** and **AetherMesh** against **MOAB DAGMC**, **Double-Down (Embree 4.4)**, **XDG 0.14.1 (Embree 4.4 + MOAB)**, and **Native OpenMC CSG**.
 
-## Contents
+## Key Capabilities Verified Here
 
-- [Full benchmark guide](benchmarks.md): all four benchmark sections, published
-  comparison data with provenance, local results, and reproduction commands.
-- [Benchmark methodology](methodology.md): workloads, metrics, inputs, and
-  reproduction guidance.
-- [Raw ray-tracing results (2027-01-01)](results/2027-01-01-raw-ray-tracing.md):
-  measured AetherMC faceted and ASD results for the PWR, tokamak, and pebble-bed
-  models.
+1. **4-Way Standalone C++ CAD Ray Tracing (`suites/general_suite/src/bench_raytracing.cpp`)**  
+   Evaluates MOAB DAGMC, Double-Down, XDG 0.14.1, AetherMC (Default Faceted `QuadPack8 + NC-BVH8 + CSDF`), and AetherMC (Opt-in ASD) across **PWR 7x7 Assembly**, **ITER D-Torus Tokamak**, **Pebble-Bed HTGR**, and a **5-Period Twisted W7-X Stellarator** (`0%` analytic surfaces distilled), including isolated process RSS, `200,000`-ray parity checks, and `20,000`-ray vertex/edge torture tests.
+2. **Full-Transport OpenMC (ENDF/B-VIII.0, `suites/general_suite/src/bench_openmc.py`)**  
+   End-to-end eigenvalue ($k_{\text{eff}}$) and 14.1 MeV D-T fusion (TBR) transport across all reactor CAD geometries, `refl/dagmc.h5m`, and Native CSG with **0 lost particles**.
+3. **Unstructured Tetrahedral Mesh Tallies (`suites/general_suite/src/bench_tetmesh.py`)**  
+   Compares MOAB `UnstructuredMesh`, XDG 0.14.1 `XDGMesh` (Embree 4), and Zero-MOAB `AetherMesh` across `6,000`–`82,944` Tet4 scaling meshes plus a **non-convex hollow-cavity annular cylinder Tet4 mesh**.
+4. **Geometry Safety & Zero-MOAB Pipeline (`suites/general_suite/src/bench_verification.py`)**  
+   Verifies binary STL $\to$ `.amc` vs Native CSG sphere ($k_{\text{eff}}$), PR #9 polygon-preserving safety guards on hexagonal/octagonal prisms, and upstream C++ unit tests.
 
-The recorded ray-tracing run is a local, single-run measurement, not a
-cross-platform performance claim. OpenMC transport and tetrahedral mesh
-results in the guide are explicitly labeled as previously published reference
-data; those workloads have not yet been rerun in this project because nuclear
-cross-section data was not configured.
+## Pages
+
+- [Benchmarks & Live Results](benchmarks.md)
+- [Benchmark Methodology](methodology.md)
+- [Suite Reproduction Guide](../suites/general_suite/README.md)

@@ -1,49 +1,24 @@
-# AetherMC Benchmarks
+# AetherMC Benchmarks (`benchmark_AetherMC`)
 
-This repository contains reproducible benchmark suites for AetherMC. Suites are
-grouped by purpose or reactor topic so new reactor models and studies can be
-added without mixing their inputs and results.
+Official reproducible benchmark and verification repository comparing **AetherMC** and **AetherMesh** against **MOAB DAGMC**, **Double-Down (Embree 4.4)**, **XDG 0.14.1 (Embree 4.4 + MOAB)**, and **Native OpenMC CSG**.
 
-## Suites
+## Suite Overview
 
-| Suite | Scope |
-| --- | --- |
-| [`general_suite`](suites/general_suite/README.md) | Existing cross-reactor ray-tracing, OpenMC transport, and tetrahedral-mesh benchmarks. |
+| Component | Target | Purpose |
+| :--- | :--- | :--- |
+| [suites/general_suite](suites/general_suite/README.md) | 4-Way CAD, OpenMC ENDF/B-VIII.0, AetherMesh & Verification | Single clean unified benchmark harness reproducing all tables and figures |
+| [docs/benchmarks.md](docs/benchmarks.md) | Auto-generated report | Verified live results, speedup tables, and publication charts |
+| [docs/methodology.md](docs/methodology.md) | Benchmark methodology | Fair volume resolution, isolated RSS, finite vs `INF`, and PR #9 ASD policies |
 
-Topic-focused suites can be added under `suites/` as they are developed, for
-example `tokamak/` and `fission/`.
+## Reproduce All Benchmarks
 
-[Full benchmark guide](docs/benchmarks.md) · [Documentation index](docs/index.md)
+```bash
+# Run full 4-way comparison using existing local baselines:
+./suites/general_suite/run.sh --mode all --skip-setup --repeats 3 --threads 16
 
-Successful section runs update the guide automatically using the persisted
-[latest-results data](docs/results/latest_benchmarks.json).
+# Or run standalone AetherMC + AetherMesh benchmarks (zero MOAB/Embree/XDG needed):
+./suites/general_suite/run.sh --mode aethermc --repeats 3 --threads 16
 
-## Layout
-
-```text
-benchmark_AetherMC/
-├── docs/
-│   ├── benchmarks.md
-│   └── results/
-│       ├── latest_benchmarks.json
-│       └── 2027-01-01-raw-ray-tracing.md
-├── suites/
-│   └── general_suite/
-│       ├── benchmarks/
-│       │   ├── ray_tracing/
-│       │   ├── transport/
-│       │   └── tetmesh/
-│       ├── models/
-│       │   ├── generators/
-│       │   └── generated/
-│       │       ├── fission/
-│       │       └── tokamak/
-│       ├── scripts/
-│       ├── build/       # generated build artifacts
-│       └── results/     # generated benchmark outputs
-└── README.md
+# Verify models, outputs, and charts:
+pytest suites/general_suite/tests/test_suite.py
 ```
-
-Generated models and build products stay with their suite; benchmark reports
-and result data stay in this repository. AetherMC has no dependency on this
-benchmark project.
